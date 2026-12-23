@@ -1,0 +1,15 @@
+{
+  "base": "https://your-target.example/m-api/",
+  "token": "<ACCESS_TOKEN>",
+  "key_profile": "official",
+  "time_anchor": "server",
+  "pace_mode": "realtime",
+  "interval_sec": 0.15,
+  "abort_on_cheat": true,
+  "allow_non_test_target": true,
+  "device_id": "<DEVICE_ID>",
+  "device_name": "HONOR(XXX-AN10)",
+  "sys_version": "17",
+  "app_version": "3.6.8",
+  "batch_size": 60
+}

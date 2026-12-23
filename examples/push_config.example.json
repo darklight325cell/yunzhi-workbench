@@ -1,0 +1,11 @@
+{
+  "base": "http://127.0.0.1:8766/m-api/",
+  "token": "TEST_SERVER_TOKEN",
+  "key_profile": "sandbox",
+  "time_anchor": "server",
+  "pace_mode": "realtime",
+  "interval_sec": 0.15,
+  "abort_on_cheat": true,
+  "allow_non_test_target": false,
+  "batch_size": 60
+}

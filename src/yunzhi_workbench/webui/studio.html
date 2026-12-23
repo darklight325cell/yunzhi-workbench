@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云运动 v4 · 图形化参数调优与四级体检工作台</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span>🏃 云运动 v4 图形化参数工作台</span>
+    <small>物理流形 · OSM 避障 · 双时钟 · 四级体检</small>
+  </div>
+  <span id="enginePill" class="mode-pill js">正在探测后端...</span>
+  <div class="kpis">
+    <div class="kpi"><b id="kDist">2.00 km</b><span>里程 (f32)</span></div>
+    <div class="kpi"><b id="kPace">6.20'</b><span>平均配速</span></div>
+    <div class="kpi"><b id="kDur">00:12:24</b><span>用时</span></div>
+    <div class="kpi"><b id="kCad">155.0 spm</b><span>步频</span></div>
+    <div class="kpi"><b id="kPause">0s</b><span>中途暂停</span></div>
+    <div class="kpi"><b id="kSeed">seed —</b><span>随机种子</span></div>
+  </div>
+  <button type="button" class="top-btn" id="openPhoneBtn">📱 独立打开 1:1 手机页</button>
+</header>
+
+<main class="workspace">
+  <!-- 左侧：全量图形化参数 -->
+  <aside class="col-left">
+    <div class="sec">
+      <div class="sec-t">1. 场地流形与打卡任务</div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>场地预设 (Scene)</span></div>
+        <select id="fScene">
+          <option value="stadium">400m 标准田径场（翡翠湖操场）</option>
+          <option value="campus_osm">翡翠湖校园越野（OSM 建筑/水体避障）</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>轨迹引擎 &amp; 打卡模式</span></div>
+        <div class="ctrl-row">
+          <select id="fEngine" style="flex:1">
+            <option value="real">v4 物理流形+双时钟 (推荐)</option>
+            <option value="deform">v2 旧版形变对照 (deform)</option>
+          </select>
+          <select id="fRaType" style="flex:1">
+            <option value="T3">T3 随机抽点</option>
+            <option value="T4">T4 严格顺序</option>
+            <option value="T1">T1 无打卡</option>
+          </select>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>抽选打卡点数 (`T3`)</span><span class="val"><input class="num-sm" id="fSelCpN" type="number" min="0" max="6" step="1" value="5"> 个</span></div>
+        <div class="ctrl-row"><input id="fSelCp" type="range" min="0" max="6" step="1" value="5"></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>打卡触发半径 (`cardRange`)</span><span class="val"><input class="num-sm" id="fRangeN" type="number" min="8" max="50" step="1" value="20"> m</span></div>
+        <div class="ctrl-row"><input id="fRange" type="range" min="8" max="50" step="1" value="20"></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>路径锚点 (`起 / 途 / 终`)</span>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="chip" id="pickStartBtn">📍 起点</button>
+            <button type="button" class="chip" id="pickViaBtn">➕ 途经</button>
+            <button type="button" class="chip" id="pickEndBtn">🏁 终点</button>
+          </div>
+        </div>
+        <div class="chips" id="startChips"></div>
+        <div class="ctrl-row">
+          <input id="fStartPt" type="text" placeholder="起点 auto (或 lon,lat)" style="flex:1">
+          <button type="button" class="chip" id="clrStartBtn" title="恢复随种子自动抽样">自动</button>
+        </div>
+        <div class="ctrl-row" style="margin-top:5px">
+          <input id="fEndPt" type="text" placeholder="终点 auto (或 lon,lat)" style="flex:1">
+          <button type="button" class="chip" id="clrAnchorsBtn" title="清空途经点与终点">清途/终</button>
+        </div>
+        <div class="hint" id="viaEndStat">途经点: 0 个（Shift+点=改起点，Alt+点=加途经，也可直接拖拽「始」）</div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>跑道/空间风格 (`lane_mode`)</span></div>
+        <select id="fLaneMode">
+          <option value="balanced">均衡真实（1~6道漫游 + 进退场 · 推荐）</option>
+          <option value="inner">内道紧凑（1~3道刷圈）</option>
+          <option value="outer">外圈宽幅（4~8道让行风）</option>
+          <option value="wide">全场大环（1~8道 + 外侧走廊）</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>路线漫游自由度 / 打卡偏心</span><span class="val" id="wanderDisp">65% / 55%</span></div>
+        <div class="ctrl-row">
+          <input id="fWander" type="range" min="0" max="1" step="0.05" value="0.65" title="跨圈异路排斥 + 任意相位换道 + 绕人弧">
+          <input id="fCpEcc" type="range" min="0" max="0.85" step="0.05" value="0.55" title="打卡圆盘内擦边偏心度">
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">2. 运动学与跑走两态节律</div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>目标里程</span><span class="val"><input class="num-sm" id="fDistN" type="number" min="400" max="10000" step="50" value="2000"> m</span></div>
+        <div class="chips" id="distChips">
+          <button type="button" class="chip active" data-dist="2000">2.0 km</button>
+          <button type="button" class="chip" data-dist="3000">3.0 km</button>
+          <button type="button" class="chip" data-dist="4000">4.0 km</button>
+          <button type="button" class="chip" data-dist="5000">5.0 km</button>
+        </div>
+        <div class="ctrl-row"><input id="fDist" type="range" min="400" max="10000" step="50" value="2000"></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>目标配速</span><span class="val"><input class="num-sm" id="fPaceN" type="number" min="4.3" max="8.8" step="0.05" value="6.20"> min/km</span></div>
+        <div class="ctrl-row"><input id="fPace" type="range" min="4.3" max="8.8" step="0.05" value="6.20"></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>基准步频</span><span class="val"><input class="num-sm" id="fCadN" type="number" min="115" max="195" step="1" value="155"> spm</span></div>
+        <div class="ctrl-row"><input id="fCad" type="range" min="115" max="195" step="1" value="155"></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>配速浮动 / 步频波动</span><span class="val" id="jitDisp">0% / 6%</span></div>
+        <div class="ctrl-row">
+          <input id="fPaceJit" type="range" min="0" max="0.2" step="0.01" value="0" title="配速随机浮动">
+          <input id="fCadJit" type="range" min="0" max="0.15" step="0.01" value="0.06" title="步频扰动">
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>中途暂停概率</span><span class="val"><input class="num-sm" id="fPauseN" type="number" min="0" max="1" step="0.05" value="0.35"></span></div>
+        <div class="ctrl-row"><input id="fPause" type="range" min="0" max="1" step="0.05" value="0.35"></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>采样间隔 (`sample_seconds`)</span>
+          <span class="chips" style="margin:0" id="dtChips">
+            <button type="button" class="chip" data-dt="1">1s</button>
+            <button type="button" class="chip active" data-dt="2">2s</button>
+            <button type="button" class="chip" data-dt="3">3s</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">3. 机型传感画像与场地约束</div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>终端基带传感画像</span></div>
+        <select id="fDevProf">
+          <option value="honor_kirin">HONOR(XXX-AN10) · 麒麟滤波默认对齐</option>
+          <option value="xiaomi_snapdragon">Xiaomi(2211133C) · 高通骁龙低白噪高响应</option>
+          <option value="huawei_harmony">HUAWEI(ALN-AL00) · 长相关性平滑卡尔曼</option>
+          <option value="bbk_dimensity">vivo(V2324A) · 天玑强多路径抖动带宽</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label class="chk">
+          <input id="fStrictGrass" type="checkbox">
+          <span><b>严格禁止草坪边缘踩线</b><br><span class="hint">默认关闭以贴合 13/13 真机内道自然切内实况，仅防斜穿核心腹地</span></span>
+        </label>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>随机种子 (`auto` 或整数)</span>
+          <button type="button" class="chip" id="randSeedBtn">🎲 换一个</button>
+        </div>
+        <div class="ctrl-row">
+          <input id="fSeed" type="text" value="20261126" style="width:100%">
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>上传时间基准 (`Time Alignment`)</span>
+          <button type="button" class="chip" id="syncNowBtn">🔄 同步此刻</button>
+        </div>
+        <select id="fTimeMode">
+          <option value="finish_now">以当前时刻为终点（倒推起跑 · 推荐）</option>
+          <option value="start_now">以当前时刻为起跑点（递增 ts）</option>
+          <option value="realtime">1:1 真机伴随流式时间表（同秒上传）</option>
+          <option value="custom">手动指定历史 / 窗口起跑时间</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-h"><span>起跑时间 (`recordStartTime`)</span></div>
+        <input id="fStartTime" type="datetime-local" value="2026-11-27T07:30" style="width:100%">
+        <div class="hint">客户端统计 ts/runTime/起止时间；服务端在 06:00–22:00 校验建表与结束时段。</div>
+      </div>
+    </div>
+
+    <div class="act-bar">
+      <button type="button" class="btn primary" id="genBtn">⚡ 生成与体检</button>
+      <button type="button" class="btn" id="resetBtn">↺ 默认</button>
+      <button type="button" class="btn" id="clearSavedBtn" title="清除浏览器本地保存的全部参数（包括 token）">🧹 清除记忆</button>
+    </div>
+    <div class="hint" id="saveBadge" style="margin-top:2px">💾 参数与 token 只保存在本机浏览器（localStorage），刷新/重开自动恢复</div>
+  </aside>
+
+  <!-- 中间：交互矢量地图 & 1:1 手机详情页 -->
+  <section class="col-center">
+    <div class="center-tabs">
+      <button type="button" class="tab active" data-tab="mapPane">🗺 真实地图 / 矢量画布</button>
+      <button type="button" class="tab" data-tab="phonePane">📱 1:1 手机详情实景对照</button>
+      <div class="layer-tools">
+        <select id="mapEngineSel" title="切换真实地图底图">
+          <option value="amap_vec">🗺 高德标准地图 (免Key)</option>
+          <option value="amap_sat">🛰 高德卫星影像 (免Key)</option>
+          <option value="osm_vec">🌍 OpenStreetMap (纠偏)</option>
+          <option value="amap_jsapi">🧭 高德 JS API 2.0 (Key)</option>
+          <option value="vector_offline">📐 本地离线矢量画布</option>
+        </select>
+        <button type="button" id="amapKeyBtn" title="配置高德 Web JS API Key">🔑 Key</button>
+        <label><input type="checkbox" id="lFence" checked> 围栏与打卡圈</label>
+        <label><input type="checkbox" id="lObs" checked> 核心区 / OSM障碍</label>
+        <button type="button" id="fitViewBtn">⟲ 复位视口</button>
+      </div>
+    </div>
+
+    <div class="view-stage">
+      <div id="mapPane" class="view-pane active">
+        <canvas id="mapCanvas"></canvas>
+        <div id="liveMapBox"></div>
+        <div id="hoverTip"></div>
+        <div class="legend">
+          <span>慢 (&ge;10')</span>
+          <div class="grad-bar"></div>
+          <span>快 (&lt;6')</span>
+          <span style="color:#8b949e">| 滚轮缩放 · 左键拖拽 · Shift+点击/拖「始」改起点</span>
+        </div>
+      </div>
+      <div id="phonePane" class="view-pane">
+        <iframe id="phoneFrame" title="1:1 健跑详情预览"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右侧：四级体检仪表盘、波形图与离线导出 -->
+  <aside class="col-right">
+    <div class="sec">
+      <div class="sec-t"><span>四级端到端体检仪表盘</span><span id="manifoldTag" style="color:var(--muted)">—</span></div>
+      <div class="tier-grid">
+        <div class="tier-card" id="cT1">
+          <div class="t-title"><span>Tier 1 · 协议量化</span><b id="bT1">—</b></div>
+          <div class="t-val" id="vT1">—</div>
+          <div class="t-sub" id="sT1">float32 / 0.01m/s格点</div>
+        </div>
+        <div class="tier-card" id="cT2">
+          <div class="t-title"><span>Tier 2 · 物理与草坪</span><b id="bT2">—</b></div>
+          <div class="t-val" id="vT2">—</div>
+          <div class="t-sub" id="sT2">核心斜穿 / 边缘踩线</div>
+        </div>
+        <div class="tier-card" id="cT3">
+          <div class="t-title"><span>Tier 3 · 双峰生理</span><b id="bT3">—</b></div>
+          <div class="t-val" id="vT3">—</div>
+          <div class="t-sub" id="sT3">慢走占比 / 400m std</div>
+        </div>
+        <div class="tier-card" id="cT4">
+          <div class="t-title"><span>Tier 4 · 频谱流形</span><b id="bT4">—</b></div>
+          <div class="t-val" id="vT4">—</div>
+          <div class="t-sub" id="sT4">LF/HF / 圈数</div>
+        </div>
+      </div>
+      <div id="issueBox" class="hint" style="margin-top:8px;color:#ffd066"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t"><span>上传时钟与分批时间轴</span><span id="tSpanTag" style="color:var(--muted)">—</span></div>
+      <div class="tbadges">
+        <span class="tbadge" id="tWinBadge">窗口 —</span>
+        <span class="tbadge" id="tFutBadge">时钟 —</span>
+        <span class="tbadge" id="tClkBadge">五钟 —</span>
+      </div>
+      <div id="startAdjBox" class="hint" style="margin:0 0 6px;color:#79c0ff"></div>
+      <div id="schedBox" class="sched-list"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t"><span>逐点配速与步频双峰波形</span><span style="color:var(--muted)">min/km · spm</span></div>
+      <canvas id="paceChart" class="chart-cv" width="300" height="84"></canvas>
+      <canvas id="cadChart" class="chart-cv" width="300" height="84"></canvas>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t"><span>离线导出与等效命令行</span><span style="color:var(--muted)">无上传</span></div>
+      <div class="exp-grid">
+        <button type="button" class="btn" id="dlGeoBtn">⬇ GeoJSON</button>
+        <button type="button" class="btn" id="dlBundleBtn">⬇ 会话 Bundle</button>
+        <button type="button" class="btn" id="dlUpCfgBtn">⬇ 上游 Config</button>
+        <button type="button" class="btn" id="cpCliBtn">📋 复制 CLI</button>
+      </div>
+      <textarea id="cliBox" class="cli-box" readonly></textarea>
+      <div class="hint">支持将导出的 GeoJSON 或 Bundle 直接拖入 <a href="index.html" target="_blank" style="color:#79c0ff">index.html</a> 查看细节。</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t"><span>可控测试服 / 国密沙箱推送</span><span id="sbxStatTag" style="color:#7ee787">0 次 · 0.00 km</span></div>
+      <details id="pushTargetDetails" style="margin-bottom:8px;background:#11161e;border:1px solid var(--border);border-radius:7px;padding:6px 8px">
+        <summary style="cursor:pointer;font-size:11.5px;color:#79c0ff;font-weight:600;user-select:none">⚙ 可控测试服务器参数（留空默认内置 127.0.0.1 沙箱）</summary>
+        <div style="margin-top:8px;display:grid;gap:6px">
+          <label style="font-size:11px;color:var(--muted)">目标地址 (--base)
+            <input type="text" id="pushBaseIn" style="width:100%;margin-top:2px" placeholder="留空=内置 127.0.0.1 沙箱，如 http://192.168.1.50:8766/m-api/">
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <label style="font-size:11px;color:var(--muted)">Token
+              <input type="text" id="pushTokenIn" style="width:100%;margin-top:2px" placeholder="TEST_SERVER_TOKEN">
+            </label>
+            <label style="font-size:11px;color:var(--muted)">SM2 密钥档位
+              <select id="pushKeyProfSel" style="margin-top:2px;padding:4px 6px">
+                <option value="sandbox">sandbox（沙箱/测试密钥）</option>
+                <option value="official">official（APK Release公钥）</option>
+                <option value="custom">custom（自定义公钥）</option>
+              </select>
+            </label>
+          </div>
+          <label id="pushPubKeyWrap" style="font-size:11px;color:var(--muted);display:none">自定义 SM2 公钥 (Base64)
+            <input type="text" id="pushPubKeyIn" style="width:100%;margin-top:2px" placeholder="Base64 04||X||Y">
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <label style="font-size:11px;color:var(--muted)">时间锚定 (--time-anchor)
+              <select id="pushAnchorSel" style="margin-top:2px;padding:4px 6px">
+                <option value="server">server（随测试服 T0 平移）</option>
+                <option value="bundle">bundle（保留 Bundle 原时间）</option>
+                <option value="now">now（按本机此刻重锚）</option>
+              </select>
+            </label>
+            <label style="font-size:11px;color:var(--muted)">AppSecret (--auth-key)
+              <input type="text" id="pushAuthKeyIn" style="width:100%;margin-top:2px" placeholder="留空=默认逆向值">
+            </label>
+          </div>
+          <label style="font-size:11px;color:var(--muted)">只读探针接口 (--check-api)
+            <select id="pushCheckApiSel" style="margin-top:2px;padding:4px 6px">
+              <option value="AppSysMsgApi/getHaveReadNum">AppSysMsgApi/getHaveReadNum（217B 轻量消息探针）</option>
+              <option value="run/getHomeRunInfo">run/getHomeRunInfo（跑步任务配置自检）</option>
+            </select>
+          </label>
+          <label style="font-size:11px;color:var(--muted)">粘贴抓包 request.json（提取 token / deviceId / User-Agent，忽略生产 URL）
+            <textarea id="captureJsonIn" class="cli-box" style="min-height:48px;margin-top:2px;color:#c9d1d9" placeholder='{"headers":{"token":"...","deviceId":"...","deviceName":"HONOR(XXX-AN10)","version":"3.6.8","sysVersion":"17","User-Agent":"okhttp/4.9.1"},"url":".../m-api/AppSysMsgApi/getHaveReadNum"}'></textarea>
+          </label>
+          <div style="display:flex;justify-content:flex-end;gap:6px">
+            <button type="button" class="chip" id="parseCapBtn">📥 解析抓包JSON</button>
+          </div>
+        </div>
+      </details>
+      <div class="exp-grid" style="grid-template-columns:1fr;margin-bottom:8px">
+        <button type="button" class="btn primary" id="oneClickBtn"
+          title="离线生成轨迹 → 立即加密推送到内置 127.0.0.1 国密沙箱 → 显示回执与沙箱状态。不会访问任何生产/外部服务器。">⚡ 一键生成 + 收发（内置沙箱 · 不碰生产）</button>
+      </div>
+      <div class="exp-grid">
+        <button type="button" class="btn" id="sbxCheckBtn">🔍 1. 无风险收发</button>
+        <button type="button" class="btn primary" id="sbxPushBtn">🚀 2. 尝试推送</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+        <span class="hint" style="margin:0">通过 <code>yz-workbench push</code> 独立协议层加解密（SM2+SM4+Gzip+MD5）</span>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button type="button" class="chip" id="cpPushCliBtn" title="复制独立 yz-workbench push 命令行">📋 推送CLI</button>
+          <button type="button" class="chip" id="sbxResetBtn">清空</button>
+        </div>
+      </div>
+      <div id="sbxLogBox" class="sched-list">可留空直接测内置沙箱，或展开上方填写可控测试服地址；点「📋 推送CLI」可复制独立 <code>yz-workbench push</code> 命令。</div>
+      <div class="exp-grid" style="grid-template-columns:1fr 1fr;margin-top:8px">
+        <button type="button" class="btn" id="rulesBtn">📋 拉取跑步规则</button>
+        <button type="button" class="btn" id="historyBtn">🕘 拉取历史记录</button>
+      </div>
+      <div style="display:flex;gap:6px;margin:6px 0">
+        <input id="historyIdIn" type="text" placeholder="记录ID（可选，查单条详情）" style="flex:1;padding:4px 6px">
+        <button type="button" class="chip" id="historyDetailBtn">详情</button>
+      </div>
+      <div class="hint" style="margin:0 0 4px">只读查询：内置沙箱（127.0.0.1），不写库、不访问生产。</div>
+      <div id="queryLogBox" class="sched-list">点击按钮拉取跑步规则 / 历史记录（只读）。</div>
+    </div>
+
+    <div class="sec" style="border-color:#5a1f1f">
+      <div class="sec-t"><span style="color:#ff8a8a">⚠ 生产推送（高危 · 只能由你本人点击）</span><span style="color:#ff8a8a">记录不可删除</span></div>
+      <div style="display:grid;gap:6px;margin-bottom:6px">
+        <label style="font-size:11px;color:var(--muted)">生产地址预设
+          <select id="prodPresetSel" style="margin-top:2px;padding:4px 6px;width:100%">
+            <option value="http://210.45.246.53:8088/m-api/" selected>HFUT · http://210.45.246.53:8088/m-api/（生产）</option>
+            <option value="https://sports.aiyyd.com:9011/api/">应用层 · https://sports.aiyyd.com:9011/api/（生产）</option>
+            <option value="http://127.0.0.1:8766/m-api/">本机沙箱 · http://127.0.0.1:8766/m-api/（仅测试）</option>
+            <option value="">自定义（下方手动填写目标地址）</option>
+          </select>
+        </label>
+        <label style="font-size:11px;color:var(--muted)">生产地址 (--base)
+          <input type="text" id="prodBaseIn" style="width:100%;margin-top:2px" value="http://210.45.246.53:8088/m-api/" placeholder="http://210.45.246.53:8088/m-api/">
+        </label>
+        <label style="font-size:11px;color:var(--muted)">ACCESS_TOKEN
+          <input type="text" id="prodTokenIn" style="width:100%;margin-top:2px" placeholder="粘贴抓包里的 token">
+        </label>
+        <label style="font-size:11px;color:var(--muted)">抓包 request.json（可选，提取 deviceId/version/UA，忽略其中的生产 URL）
+          <textarea id="prodCaptureIn" class="cli-box" style="min-height:40px;margin-top:2px" placeholder='{"headers":{"token":"...","deviceId":"...","deviceName":"HONOR(XXX-AN10)","version":"3.6.8","sysVersion":"17"},"url":".../m-api/..."}'></textarea>
+        </label>
+      </div>
+      <label style="display:flex;gap:6px;align-items:flex-start;font-size:11px;color:#ffb4b4;margin:6px 0">
+        <input type="checkbox" id="prodConfirmChk" style="margin-top:2px">
+        我确认：本次会在生产服务器新增一条跑步记录，且该校后端无删除接口、无法回滚。
+      </label>
+      <div class="exp-grid" style="grid-template-columns:1fr">
+        <button type="button" class="btn" id="prodPushBtn" style="background:#5a1f1f;border-color:#8a2a2a;color:#ffd7d7">🚀 推送到生产（需勾选确认）</button>
+      </div>
+      <div id="prodLogBox" class="sched-list">此入口只在你点击时才会发包；Agent 不会主动调用。建议先在内置沙箱完整演练、确认参数后再点。</div>
+    </div>
+  </aside>
+</main>
+
+<script src="mapdata.js"></script>
+<script src="presets.js"></script>
+<script src="map_adapter.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,1864 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>健跑详情 · 成绩合格</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#0b0b0e;overflow:hidden}
+  body{position:relative;overflow:hidden;font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif}
+
+  /* ---------- 1256 x 2808 design canvas (matches reference screenshot 1:1) ---------- */
+  #stage{
+    position:absolute;left:0;top:0;width:1256px;height:2808px;background:#fff;overflow:hidden;
+    transform-origin:0 0;
+    color:#262626;
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (min-width:1px){ #stage{ will-change:transform } }
+
+  /* ---------------- status bar ---------------- */
+  .sb{position:absolute;left:0;top:0;width:1256px;height:150px}
+  .sb-time{position:absolute;left:74px;top:58px;font-size:39px;font-weight:600;letter-spacing:1.5px;color:#111;line-height:1}
+  .sb-app{position:absolute;left:191px;top:59px;width:39px;height:39px;border-radius:11px;
+    background:linear-gradient(150deg,#ffb02e,#ff7a1a);display:grid;place-items:center;box-shadow:0 1px 2px rgba(255,120,20,.35)}
+  .sb-app svg{width:23px;height:23px;display:block}
+
+  .island{position:absolute;left:290px;top:22px;width:670px;height:70px;border-radius:35px;background:#000;
+    display:flex;align-items:center}
+  .island-badge{position:absolute;left:30px;top:12px;width:46px;height:46px;border-radius:13px;background:#161616;
+    display:grid;place-items:center}
+  .island-badge svg{width:26px;height:26px;display:block}
+  .island-time{position:absolute;left:520px;top:0;font-size:44px;font-weight:600;color:#fff;letter-spacing:1px;line-height:70px}
+
+  .sb-right{position:absolute;right:50px;top:48px;display:flex;align-items:flex-end;gap:16px}
+  .sig{display:flex;align-items:flex-end;gap:4px;height:52px}
+  .sig .g{font-size:24px;font-weight:600;color:#111;line-height:1;margin-right:3px;margin-bottom:3px;letter-spacing:-.5px}
+  .sig i{display:block;width:6px;background:#111;border-radius:1px}
+  .sig i:nth-child(2){height:14px}.sig i:nth-child(3){height:21px}
+  .sig i:nth-child(4){height:28px}.sig i:nth-child(5){height:35px}
+  .bat{position:relative;width:62px;height:32px;border-radius:9px;background:#2b2b2b;display:grid;place-items:center;
+    box-shadow:inset 0 0 0 1.5px #d9d9d9}
+  .bat b{font:600 20px/1 "Noto Sans SC",sans-serif;color:#fff;position:relative;top:-1px}
+  .bat svg{position:absolute;right:2px;top:1px;width:20px;height:20px}
+  .bat:after{content:"";position:absolute;right:-5px;top:9px;width:3px;height:11px;border-radius:0 2px 2px 0;background:#cfcfcf}
+
+  /* ---------------- header ---------------- */
+  .nav{position:absolute;left:0;top:96px;width:1256px;height:141px}
+  .back{position:absolute;left:46px;top:32px;width:48px;height:64px;display:grid;place-items:center}
+  .back svg{width:40px;height:58px;display:block}
+  .nav h1{position:absolute;left:0;top:-10px;width:1256px;text-align:center;
+    font-size:62px;font-weight:500;color:#252525;letter-spacing:1px;line-height:141px;margin:0}
+  .hr{position:absolute;left:0;top:236px;width:1256px;height:2px;background:#f1f1f1}
+
+  /* ---------------- hero ---------------- */
+  .hero{position:absolute;left:0;top:239px;width:1256px;height:410px}
+  .dist{position:absolute;left:88px;top:65px;display:flex;align-items:baseline;height:0}
+  .dist .num{font-size:104px;font-weight:700;line-height:1;letter-spacing:1px;color:#262626;font-feature-settings:"tnum"}
+  .dist .unit{font-size:46px;font-weight:400;color:#9a9a9a;margin-left:10px;letter-spacing:0;line-height:1}
+  .grade{position:absolute;right:54px;top:99px;font-size:70px;font-weight:700;color:#2f7cf6;letter-spacing:2px;line-height:1}
+  .started{position:absolute;left:90px;top:224px;font-size:47px;font-weight:400;color:#9a9a9a;letter-spacing:.2px;line-height:1}
+  .speedwrap{position:absolute;left:0;top:326px;width:1256px;height:60px}
+  .slow{position:absolute;left:86px;top:-3px;font-size:38px;color:#49e569;line-height:1}
+  .fast{position:absolute;right:57px;top:-3px;font-size:38px;color:#e94232;line-height:1}
+  .bar{position:absolute;left:146px;top:11px;width:996px;height:11px;border-radius:6px;
+    background:linear-gradient(90deg,#3be668 0%,#fdfb16 50%,#e94032 100%)}
+
+  /* ---------------- stats ---------------- */
+  .stats{position:absolute;left:0;top:658px;width:1256px;height:190px;display:flex}
+  .stat{width:418.6px;text-align:center;position:relative}
+  .stat .v{font-size:70px;font-weight:700;color:#262626;line-height:1;letter-spacing:.5px;font-feature-settings:"tnum"}
+  .stat .v small{font-size:38px;font-weight:700;vertical-align:.14em;letter-spacing:0;margin-left:2px}
+  .stat .k{margin-top:38px;font-size:46px;font-weight:400;color:#9a9a9a;line-height:1;letter-spacing:1px}
+
+  /* ---------------- note ---------------- */
+  .note{position:absolute;left:70px;top:907px;display:flex;align-items:flex-end;gap:22px}
+  .note .ck{width:46px;height:46px;border-radius:50%;background:#4dc48c;display:grid;place-items:center;flex:0 0 auto}
+  .note .ck svg{width:27px;height:21px;display:block}
+  .note .t{font-size:45px;color:#9a9a9a;letter-spacing:.2px;line-height:1}
+
+  /* ---------------- map ---------------- */
+  .map{position:absolute;left:0;top:1084px;width:1256px;height:1724px;overflow:hidden;background:#d1d3d0}
+  #mapcv{position:absolute;left:0;top:0;width:1256px;height:1724px;display:block}
+  .home{position:absolute;left:50%;top:2780px;width:420px;height:14px;margin-left:-210px;border-radius:7px;background:#3d3d3d;opacity:.55}
+  /* dev helper (invisible in normal use) */
+  #tip{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;padding:8px 18px;border-radius:999px;
+    background:rgba(15,19,26,.88);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13px;opacity:0;
+    transition:opacity .28s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #tip.on{opacity:1}
+
+  /* ---------------- 参数面板（默认隐藏，不影响出图） ---------------- */
+  body.clean #gear, body.clean #panel, body.clean #tip{display:none !important}
+  #gear{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:13px;border:1px solid #2a2f38;
+    background:rgba(24,27,34,.92);color:#cfd4de;font-size:20px;line-height:1;cursor:pointer;z-index:60;
+    display:grid;place-items:center;backdrop-filter:blur(6px)}
+  #gear:hover{color:#fff;border-color:#3c444f}
+  #panel{position:fixed;right:18px;top:18px;width:328px;max-height:calc(100vh - 36px);overflow:auto;z-index:59;
+    background:#14171d;color:#e7eaf1;border:1px solid #262c35;border-radius:16px;padding:14px 16px 16px;
+    box-shadow:0 18px 60px rgba(0,0,0,.55);font-size:13px;display:none}
+  #panel.on{display:block}
+  #panel header{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+  #panel header b{font-size:14px;font-weight:600;letter-spacing:.3px}
+  #seedTag{margin-left:auto;font-size:11px;color:#7b8492;font-family:ui-monospace,Consolas,monospace}
+  #panel #close{background:none;border:0;color:#8b93a1;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+  .grp{border-top:1px solid #232830;padding:10px 0 4px}
+  .grp:first-of-type{border-top:0;padding-top:0}
+  .grp-t{font-size:11.5px;color:#8b93a1;letter-spacing:.5px;margin-bottom:8px;display:flex;gap:6px}
+  .grp-t b{color:#7cc4ff;font-weight:600;font-family:ui-monospace,Consolas,monospace}
+  .row{display:grid;grid-template-columns:74px 1fr 10px 1fr;gap:7px;align-items:center;margin:6px 0}
+  .row span,.row2 span{color:#9aa2b0;font-size:12px}
+  .row i{color:#5d6672;font-style:normal;text-align:center}
+  #panel input[type=number],#panel input[type=date],#panel input[type=time]{
+    width:100%;background:#0d1014;border:1px solid #282e37;color:#e9edf5;border-radius:8px;padding:6px 8px;
+    font-size:13px;font-family:inherit;color-scheme:dark}
+  #panel input:focus{outline:1px solid #3f7ae0;border-color:#3f7ae0}
+  .row2{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin:6px 0}
+  .chk{display:flex;align-items:center;gap:7px;color:#aab1bf;font-size:12px;margin:2px 0 8px;cursor:pointer}
+  .chk input{accent-color:#3f7ae0}
+  #jitter{width:100%;accent-color:#3f7ae0;margin:2px 0 4px}
+  .hint{font-size:11px;color:#6f7885;line-height:1.5}
+  .btns{display:flex;gap:8px;margin-top:14px}
+  .btns button{flex:1;padding:9px 6px;border-radius:9px;border:1px solid #2b323c;background:#1b1f26;color:#cfd5df;
+    font-size:12.5px;cursor:pointer;font-family:inherit}
+  .btns button:hover{border-color:#3c454f;color:#fff}
+  .btns button.primary{background:#2f6fe0;border-color:#2f6fe0;color:#fff}
+  .btns button.primary:hover{background:#3b7cf0}
+  .sum{margin-top:12px;padding-top:10px;border-top:1px solid #232830;font-size:11.5px;color:#8b93a1;
+    font-family:ui-monospace,Consolas,monospace;line-height:1.6;word-break:break-all}
+  #panel select{width:100%;background:#0d1014;border:1px solid #282e37;color:#e9edf5;border-radius:8px;
+    padding:7px 8px;font-size:12.5px;font-family:inherit;margin-bottom:8px}
+  .file-btn{width:100%;padding:7px 8px;border-radius:8px;border:1px dashed #394454;background:#10141b;
+    color:#b9c4d4;font-size:12px;cursor:pointer;font-family:inherit;margin-bottom:8px;text-align:center}
+  .file-btn:hover{border-color:#5a8dee;color:#fff}
+  .badges{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+  .badge{padding:5px 7px;border-radius:7px;font-size:11px;font-weight:600;border:1px solid #2a313c;background:#10141a;color:#9aa3b2}
+  .badge.ok{border-color:#1f6f4a;background:rgba(31,111,74,.22);color:#6be5a4}
+  .badge.warn{border-color:#9b6b19;background:rgba(155,107,25,.2);color:#ffd066}
+  .badge.bad{border-color:#8b2d2d;background:rgba(139,45,45,.25);color:#ff8a8a}
+  #spark{width:100%;height:56px;background:#0b0e13;border:1px solid #222831;border-radius:8px;display:block;margin-top:6px}
+  .diag-meta{margin-top:6px;font-size:11px;color:#8590a0;line-height:1.5;font-family:ui-monospace,Consolas,monospace}
+  #mapWrap.drop{outline:4px dashed #3f7ae0;outline-offset:-10px}
+  #livePhoneMap{position:fixed;display:none;overflow:hidden;z-index:15;background:#d1d3d0;pointer-events:none}
+  #livePhoneMap>*{pointer-events:auto}
+  #livePhoneMap canvas{pointer-events:auto}
+  #livePhoneMap.on{display:block}
+  body.clean #quickMapBar{display:none !important}
+  #quickMapBar{position:absolute;right:10px;top:10px;z-index:550;display:flex;gap:3px;padding:4px;border-radius:10px;
+    background:rgba(16,20,26,.78);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(6px)}
+  #quickMapBar button{border:0;background:transparent;color:#d0d7e2;font-size:11px;font-weight:600;padding:4px 8px;
+    border-radius:7px;cursor:pointer;font-family:inherit}
+  #quickMapBar button.active{background:#2f6fe0;color:#fff}
+  .live-home-bar{position:absolute;left:50%;bottom:8px;width:134px;height:4.5px;margin-left:-67px;border-radius:4px;
+    background:rgba(50,50,50,.55);z-index:550;pointer-events:none}
+  .map-ctrl-row{display:flex;gap:6px;margin-bottom:8px}
+  .map-ctrl-row select{margin-bottom:0 !important;flex:1}
+  .mini-key-btn{padding:0 9px;border-radius:8px;border:1px solid #2b323c;background:#1b1f26;color:#cfd5df;
+    font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .mini-key-btn:hover{border-color:#5a8dee;color:#fff}
+  @media (max-width:760px){
+    #panel{left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:70vh}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- header -->
+  <div class="nav">
+    <div class="back">
+      <svg viewBox="0 0 40 58" fill="none"><path d="M31 4 8 29l23 25" stroke="#4d4d4d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h1>健跑详情</h1>
+  </div>
+  <div class="hr"></div>
+
+  <!-- hero: distance / grade / start / speed bar -->
+  <div class="hero">
+    <div class="dist"><span class="num" id="distNum">2.0</span><span class="unit">公里</span></div>
+    <div class="grade" id="grade">成绩合格</div>
+    <div class="started" id="started">开始时间: 2026-11-18 07:19:44</div>
+    <div class="speedwrap">
+      <span class="slow">慢</span>
+      <span class="bar"></span>
+      <span class="fast">快</span>
+    </div>
+  </div>
+
+  <!-- stats -->
+  <div class="stats">
+    <div class="stat"><div class="v"><span id="pace">6.81</span><small>'</small></div><div class="k">平均配速</div></div>
+    <div class="stat"><div class="v" id="dur">00:13:38</div><div class="k">用时</div></div>
+    <div class="stat"><div class="v" id="cad">144</div><div class="k">步频</div></div>
+  </div>
+
+  <!-- note -->
+  <div class="note">
+    <div class="ck"><svg viewBox="0 0 28 22" fill="none"><path d="M2 11.6 10.2 19.4 26 3" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="t" id="noteText">您已完成本次健跑,请继续加油!</div>
+  </div>
+
+  <!-- map -->
+  <div class="map" id="mapWrap">
+    <canvas id="mapcv" width="1256" height="1724"></canvas>
+  </div>
+</div>
+
+<div id="tip">已重新生成 · 点击地图换一组数据</div>
+<div id="livePhoneMap">
+  <div id="quickMapBar">
+    <button type="button" data-map="amap_vec">高德</button>
+    <button type="button" data-map="amap_sat">卫星</button>
+    <button type="button" data-map="osm_vec">OSM</button>
+    <button type="button" data-map="amap_jsapi">JSAPI</button>
+    <button type="button" data-map="vector_offline">原画布</button>
+  </div>
+  <div class="live-home-bar"></div>
+</div>
+
+<button id="gear" title="参数设置（S）" aria-label="参数设置">⚙</button>
+<section id="panel" aria-label="参数设置">
+  <header><b>参数设置与体检工作台</b><span id="seedTag">seed —</span><button id="close" aria-label="关闭">×</button></header>
+  <a href="studio.html" target="_top" style="display:block;text-align:center;padding:8px 10px;margin:0 0 10px;border-radius:9px;background:#2f6fe0;color:#fff;font-size:12.5px;font-weight:600;text-decoration:none">🎛 打开全量图形化参数工作台 (studio.html)</a>
+
+  <div class="grp">
+    <div class="grp-t">轨迹数据源与真实地图 <b>v4 对比/导入</b></div>
+    <div class="map-ctrl-row">
+      <select id="phoneMapSel" aria-label="真实地图底图">
+        <option value="amap_vec">🗺 高德标准地图 (免Key)</option>
+        <option value="amap_sat">🛰 高德卫星影像 (免Key)</option>
+        <option value="osm_vec">🌍 OpenStreetMap (纠偏)</option>
+        <option value="amap_jsapi">🧭 高德 JS API 2.0 (Key)</option>
+        <option value="vector_offline">📐 本地离线矢量画布</option>
+      </select>
+      <button type="button" class="mini-key-btn" id="phoneKeyBtn" title="配置高德 JS API Key">🔑 Key</button>
+    </div>
+    <select id="presetSel" aria-label="预设轨迹数据源">
+      <option value="procedural">程序生成 · 默认椭圆参数模型</option>
+    </select>
+    <input id="fileIn" type="file" accept=".geojson,.json" hidden>
+    <button type="button" class="file-btn" id="fileBtn">导入 .geojson / 载荷 .json（或拖入地图）</button>
+    <label class="chk"><input id="showFence" type="checkbox" checked> 叠加围栏边界与打卡触发圈</label>
+    <label class="chk"><input id="showObs" type="checkbox" checked> 叠加球场核心区 / OSM 障碍物</label>
+    <div class="badges" id="diagBadges">
+      <div class="badge ok">T1 协议: 就绪</div>
+      <div class="badge ok">T2 物理: 就绪</div>
+      <div class="badge ok">T3 分布: 就绪</div>
+      <div class="badge ok">T4 多样性: 就绪</div>
+    </div>
+    <canvas id="spark" width="292" height="56"></canvas>
+    <div class="diag-meta" id="diagMeta">当前使用程序随机生成模式（点击地图重抽）。</div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-t">数据随机范围</div>
+    <div class="row"><span>里程 km</span><input id="dmin" type="number" step="0.1" min="0.3" max="21"><i>–</i><input id="dmax" type="number" step="0.1" min="0.3" max="21"></div>
+    <div class="row"><span>配速 '</span><input id="pmin" type="number" step="0.05" min="3" max="12"><i>–</i><input id="pmax" type="number" step="0.05" min="3" max="12"></div>
+    <div class="row"><span>步频</span><input id="cmin" type="number" step="1" min="100" max="220"><i>–</i><input id="cmax" type="number" step="1" min="100" max="220"></div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-t">开始时间</div>
+    <label class="chk"><input id="sauto" type="checkbox"> 随机（近 3 天，6/7/8/17/18/19 点）</label>
+    <div class="row2"><input id="sdate" type="date"><input id="stime" type="time"></div>
+    <div class="hint">取消勾选即可指定日期与时刻，秒数仍随机。</div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-t">轨迹随机偏移 <b id="jval">60%</b></div>
+    <input id="jitter" type="range" min="0" max="100" step="5" value="60">
+    <div class="hint">0% 贴着跑道一条线；100% 圈与圈散得最开、抖动最大。</div>
+  </div>
+
+  <div class="btns">
+    <button id="apply" class="primary">生成</button>
+    <button id="reset">恢复默认</button>
+    <button id="copy">复制链接</button>
+  </div>
+  <div class="sum" id="sum"></div>
+</section>
+
+<script src="mapdata.js"></script>
+<script src="presets.js"></script>
+<script src="map_adapter.js"></script>
+<script>
+/* =========================================================================
+   健跑详情 —— 1256×2808 原生渲染稿
+   · 静态底图（道路/建筑/操场/标注）按参考截图逐像素量取
+   · 速度与轨迹为程序生成：配速 6.3~7.3、里程 1.8~2.4km、轨迹 5 圈田径场
+   ========================================================================= */
+const W = 1256, H = 1724;          // 地图画布尺寸（设计像素）
+const MB = 0;                      // 底图与原图严格一致，不做任何位移
+const cv = document.getElementById('mapcv');
+const ctx = cv.getContext('2d');
+
+/* ---------------- 随机数（可复现） ---------------- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function makeRng(seed) {
+  const r = mulberry32(seed >>> 0);
+  const f = () => r();
+  f.range = (a, b) => a + (b - a) * r();
+  f.int = (a, b) => Math.floor(a + (b - a + 1) * r());
+  f.pick = arr => arr[Math.floor(r() * arr.length)];
+  f.gauss = () => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  return f;
+}
+
+/* ---------------- 一次健跑的数据模型 ---------------- */
+function buildRun(seed, cfg = CFG) {
+  const rng = makeRng(seed);
+  cfg = normalizeCfg(cfg);
+
+  const distance = Math.round(rng.range(cfg.distMin, cfg.distMax) * 10) / 10;   // km，一位小数
+  const paceTarget = rng.range(cfg.paceMin, cfg.paceMax);                        // min/km
+  const seconds = Math.max(60, Math.round(distance * paceTarget * 60));
+  const pace = seconds / 60 / distance;                                          // 反算，保证三者自洽
+
+  const cadence = Math.max(cfg.cadMin, Math.min(cfg.cadMax,
+    Math.round(-15.5 * pace + 250.9 + rng.gauss() * 4)));
+
+  // 开始时间：随机窗口，或用户指定的时刻
+  let d;
+  if (cfg.autoStart) {
+    d = new Date(2026, 10, 18, 0, 0, 0);                                       // 2026-11-18 为锚点
+    d.setDate(d.getDate() - rng.int(0, 2));
+    d.setHours(rng.pick([6, 7, 7, 8, 17, 18, 19]), rng.int(0, 59), rng.int(0, 59));
+  } else {
+    const fixed = new Date(cfg.startAt);
+    d = isNaN(fixed.getTime()) ? new Date() : new Date(fixed.getTime());
+    d.setSeconds(rng.int(0, 59));
+  }
+
+  // 配速分布：每圈一个基准，叠加圈内慢走恢复波谷与漂移
+  const lapCount = Math.ceil(distance * 1000 / 400 - 1e-9);
+  const laps = [];
+  const offsets = [0.45, -1.15, 0.95, -0.75, 1.35, -0.45, 0.85, -0.25];
+  for (let i = 0; i < Math.max(4, lapCount); i++) {
+    const off = (offsets[i % offsets.length] + rng.range(-0.18, 0.18)) * (0.45 + cfg.jitter);
+    laps.push(Math.min(9.8, Math.max(5.1, pace + off)));
+  }
+
+  // 侧向偏移：多次经过同一路段时形成参考图那种多条平行彩带
+  const lateral = [];
+  let off = rng.range(-9, 9);
+  for (let i = 0; i < Math.max(4, lapCount); i++) {
+    off = off + rng.range(-7, 7);
+    off = Math.max(-16, Math.min(16, off));
+    lateral.push(off);
+  }
+
+  return {
+    seed, distance, pace, seconds, cadence,
+    start: d, laps, lateral,
+    jitter: cfg.jitter,
+    grade: pace >= 4.2 && pace <= 8.6,
+  };
+}
+
+/* ---------------- 格式 ---------------- */
+const pad = n => String(n).padStart(2, '0');
+const fmtDuration = s => `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`;
+const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+/* =========================================================================
+   底图几何（地图局部坐标，y 从 0 起，1084 即页面上的地图顶边）
+   ========================================================================= */
+const MAP = {
+  ground: { x0: 385, y0: 350, x1: 885, y1: 1250 },
+  field:  { x0: 455, y0: 520, x1: 800, y1: 1105 },
+  track:  { cx: 637, halfW: 232, top: 392, bot: 1212, straightTop: 604, straightBot: 1000 },
+  pxPerMeter: 5.2,                     // 高德瓦片 z18 放大 2.64 倍后的真实比例
+  beacons: [[455, 540], [800, 548], [458, 800], [795, 812], [798, 1085]],
+  startBadge: { x: 470, y: 760 },
+  endBadge:   { x: 395, y: 560 },
+};
+
+const FONT = '"Noto Sans SC","Microsoft YaHei",sans-serif';
+
+/* ---------------- 绘制小工具 ---------------- */
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function text(t, x, y, { size = 44, weight = 400, color = '#5a6a73', align = 'left', halo = 0, haloColor = '#ffffff', baseline = 'alphabetic', letter = 0 } = {}) {
+  ctx.save();
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  ctx.textAlign = align;
+  ctx.textBaseline = baseline;
+  if (letter) ctx.letterSpacing = letter + 'px';
+  if (halo) {
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+    ctx.strokeStyle = haloColor;
+    ctx.lineWidth = halo;
+    ctx.strokeText(t, x, y);
+  }
+  ctx.fillStyle = color;
+  ctx.fillText(t, x, y);
+  ctx.restore();
+}
+
+/* ---------------- 底图：自绘矢量网格（数据来自 OSM，5.2 px/m） ---------------- */
+const MAPIMG = new Image();          // 兼容旧代码，不再使用
+const MAP_READY = false;
+
+const ST = {
+  bg: '#eef2f5',
+  grid: 'rgba(118,140,162,0.13)',
+  gridBold: 'rgba(118,140,162,0.22)',
+  roadCasing: '#d3d9e0',
+  roadFill: '#ffffff',
+  building: '#dee3e9',
+  buildingEdge: '#cfd6de',
+  green: '#86c98f',
+  pitch: '#79c98a',
+  pitchLine: 'rgba(255,255,255,0.92)',
+  track: '#e0a49b',
+  water: '#aacbe6',
+  label: '#7d8896',
+  labelHalo: 'rgba(255,255,255,0.9)',
+};
+
+/* 跑道几何使用下方 7 参数 stadiumPath(cx, halfW, top, bot, sTop, sBot, off) */
+
+function drawGrid() {
+  const step = 52;
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += step) {
+    ctx.strokeStyle = (Math.round(x / step) % 5 === 0) ? ST.gridBold : ST.grid;
+    ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke();
+  }
+  for (let y = 0; y <= H; y += step) {
+    ctx.strokeStyle = (Math.round(y / step) % 5 === 0) ? ST.gridBold : ST.grid;
+    ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
+  }
+}
+
+function poly(pts, close) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  if (close) ctx.closePath();
+}
+
+function drawMapLabels() {
+  const items = [
+    ['丹霞路', 900, 96, 30, 0], ['香樟东路', 96, 690, 28, -Math.PI / 2],
+    ['梧桐路', 400, 1290, 28, 0], ['广玉三路', 1120, 640, 26, -Math.PI / 2],
+    ['体育馆', 1090, 700, 30, 0], ['健身房', 250, 900, 26, 0],
+    ['北篮球场', 1080, 1030, 26, 0], ['风雨操场', 637, 880, 30, 0],
+  ];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const [t, x, y, size, rot] of items) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.font = `500 ${size}px ${FONT}`;
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = ST.labelHalo;
+    ctx.strokeText(t, 0, 0);
+    ctx.fillStyle = ST.label;
+    ctx.fillText(t, 0, 0);
+    ctx.restore();
+  }
+}
+
+function drawBase() {
+  ctx.fillStyle = ST.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const D = window.MAPDATA || { roads: [], buildings: [], areas: [], lines: [] };
+
+  // 绿地 / 水面
+  for (const a of D.areas) {
+    const k = a.k || '';
+    if (k === 'pitch') continue;                      // 球场单独画
+    ctx.fillStyle = (k === 'water' || k === 'reservoir') ? ST.water
+                  : (k === 'park' || k === 'grass' || k === 'meadow' || k === 'forest') ? 'rgba(134,201,143,0.45)'
+                  : 'rgba(200,208,216,0.35)';
+    poly(a.p, true); ctx.fill();
+  }
+
+  // 建筑
+  ctx.fillStyle = ST.building;
+  ctx.strokeStyle = ST.buildingEdge;
+  ctx.lineWidth = 1.5;
+  for (const b of D.buildings) { poly(b.p, true); ctx.fill(); ctx.stroke(); }
+
+  // 路（先描边再填白，做出道路的“白带灰边”）
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const pass of [0, 1]) {
+    for (const r of D.roads) {
+      if (r.p.length < 2) continue;
+      ctx.lineWidth = pass === 0 ? r.w + 5 : r.w;
+      ctx.strokeStyle = pass === 0 ? ST.roadCasing : ST.roadFill;
+      poly(r.p, false); ctx.stroke();
+    }
+  }
+  for (const l of D.lines) {
+    ctx.lineWidth = l.w; ctx.strokeStyle = l.k === 'water' ? ST.water : '#cfd6de';
+    poly(l.p, false); ctx.stroke();
+  }
+
+  // 网格（压在底图之上，弱）
+  drawGrid();
+
+  // ---- 操场：跑道 + 绿茵场 + 白线 ----
+  const t = MAP.track;
+  const cy = (t.straightTop + t.straightBot) / 2;
+  const halfH = (t.bot - t.top) / 2;
+
+  // 跑道带：沿中心线粗描边（8 道 ≈ 96px），再压分道线
+  const bandW = 122;
+  ctx.strokeStyle = ST.track;
+  ctx.lineWidth = bandW;
+  stadiumPath(t.cx, t.halfW, t.top, t.bot, t.straightTop, t.straightBot, 0);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 1.6;
+  for (let i = 1; i <= 7; i++) {
+    const off = (i / 8 - 0.5) * bandW;
+    stadiumPath(t.cx, t.halfW, t.top, t.bot, t.straightTop, t.straightBot, off);
+    ctx.stroke();
+  }
+
+  // 内场草地
+  const f = MAP.field;
+  const fx = (f.x0 + f.x1) / 2, fy = (f.y0 + f.y1) / 2;
+  const fw = (f.x1 - f.x0) / 2, fh = (f.y1 - f.y0) / 2;
+  ctx.fillStyle = ST.pitch;
+  ctx.fillRect(f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0);
+
+  ctx.strokeStyle = ST.pitchLine;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(f.x0 + 6, f.y0 + 6, f.x1 - f.x0 - 12, f.y1 - f.y0 - 12);
+  ctx.beginPath(); ctx.moveTo(f.x0 + 6, fy); ctx.lineTo(f.x1 - 6, fy); ctx.stroke();
+  ctx.beginPath(); ctx.arc(fx, fy, fw * 0.28, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(fx, fy, 4, 0, Math.PI * 2); ctx.fillStyle = ST.pitchLine; ctx.fill();
+  // 两侧禁区
+  const bw = fw * 0.62, bh = fh * 0.16;
+  ctx.strokeRect(fx - bw / 2, f.y0 + 6, bw, bh);
+  ctx.strokeRect(fx - bw / 2, f.y1 - 6 - bh, bw, bh);
+
+  drawMapLabels();
+}
+
+/* ---------------- 操场（红色场地 + 绿茵场 + 白线 + 跑道） ---------------- */
+function drawStadium() {
+  const g = MAP.ground, f = MAP.field, t = MAP.track;
+
+  // 红色场地多边形（顶部带折角、底部切角，与参考图一致）
+  ctx.fillStyle = '#cb9690';
+  ctx.beginPath();
+  ctx.moveTo(g.x0, g.y0 + 26);
+  ctx.lineTo(g.x0 + 120, g.y0);
+  ctx.lineTo(g.x1 - 120, g.y0);
+  ctx.lineTo(g.x1, g.y0 + 26);
+  ctx.lineTo(g.x1, g.y1 - 26);
+  ctx.lineTo(g.x1 - 42, g.y1);
+  ctx.lineTo(g.x0 + 42, g.y1);
+  ctx.lineTo(g.x0, g.y1 - 26);
+  ctx.closePath();
+  ctx.fill();
+
+  // 跑道区（整块填充，绿茵场随后覆盖中间）
+  ctx.fillStyle = '#cb9690';
+  stadiumPath(t.cx, t.halfW, t.top, t.bot, t.straightTop, t.straightBot, 46);
+  ctx.fill();
+
+  // 绿茵场
+  ctx.fillStyle = '#82ba5f';
+  ctx.fillRect(f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0);
+
+  // 场地白线
+  ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0);
+
+  const cx = (f.x0 + f.x1) / 2;
+  ctx.lineWidth = 2.6;
+  // 中线
+  ctx.beginPath(); ctx.moveTo(f.x0, (f.y0 + f.y1) / 2); ctx.lineTo(f.x1, (f.y0 + f.y1) / 2); ctx.stroke();
+  // 中圈 + 中点
+  ctx.beginPath(); ctx.arc(cx, (f.y0 + f.y1) / 2, 62, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, (f.y0 + f.y1) / 2, 4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
+
+  // 上下禁区 / 球门区 / 弧线
+  const boxes = [
+    { top: true, y: f.y0 }, { top: false, y: f.y1 },
+  ];
+  for (const b of boxes) {
+    const s = b.top ? 1 : -1;
+    const py0 = b.y, py1 = b.y + s * 100;
+    ctx.beginPath(); ctx.rect(cx - 92, Math.min(py0, py1), 184, 100); ctx.stroke();
+    ctx.beginPath(); ctx.rect(cx - 44, Math.min(py0, b.y + s * 46), 88, 46); ctx.stroke();
+    // 罚球弧
+    const spotY = b.y + s * 74;
+    ctx.beginPath();
+    ctx.arc(cx, spotY, 56, b.top ? 0.18 * Math.PI : 1.18 * Math.PI, b.top ? 0.82 * Math.PI : 1.82 * Math.PI);
+    ctx.stroke();
+    // 角球弧（只画向内的一小段）
+    const cr = 16;
+    ctx.beginPath();
+    if (b.top) {
+      ctx.arc(f.x0, f.y0, cr, 0, Math.PI / 2);
+      ctx.arc(f.x1, f.y0, cr, Math.PI / 2, Math.PI);
+    } else {
+      ctx.arc(f.x0, f.y1, cr, -Math.PI / 2, 0);
+      ctx.arc(f.x1, f.y1, cr, Math.PI, Math.PI * 1.5);
+    }
+    ctx.stroke();
+  }
+
+  // 跑道分道线
+  ctx.save();
+  for (const [off, alpha, wdt] of [[-92, .22, 2.2], [-66, .26, 2.2], [-40, .2, 2]]) {
+    ctx.strokeStyle = `rgba(255,255,255,${alpha})`; ctx.lineWidth = wdt;
+    stadiumPath(t.cx, t.halfW, t.top, t.bot, t.straightTop, t.straightBot, off);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** 塑胶跑道形状（直道 + 半椭圆弯道），off 为侧向偏移 */
+function stadiumPath(cx, halfW, top, bot, sTop, sBot, off = 0) {
+  const rx = Math.max(6, halfW + off), ryT = Math.max(6, sTop - top + off), ryB = Math.max(6, bot - sBot + off);
+  ctx.beginPath();
+  ctx.moveTo(cx - rx, sBot);
+  ctx.lineTo(cx - rx, sTop);
+  ctx.ellipse(cx, sTop, rx, ryT, 0, Math.PI, Math.PI * 2, false);
+  ctx.lineTo(cx + rx, sBot);
+  ctx.ellipse(cx, sBot, rx, ryB, 0, 0, Math.PI, false);
+  ctx.lineTo(cx - rx, sBot);
+  ctx.closePath();
+}
+
+/* ---------------- 地图标注 ---------------- */
+function drawLabels() {
+  const L = { color: '#58696f', halo: 11 };
+  // 警务室（三行）
+  text('合肥市公安局', 96, 152, { size: 42, weight: 400, ...L });
+  text('芙蓉派出所工', 96, 200, { size: 42, weight: 400, ...L });
+  text('大新区警务室', 96, 248, { size: 42, weight: 400, ...L });
+
+  // 体委 / 风雨操场 / 出入口 / 南门
+  text('体委', 160, 690, { size: 43, weight: 400, ...L });
+  text('风雨操场', 714, 828, { size: 43, weight: 400, ...L });
+  text('出入口', 1116, 760, { size: 43, weight: 400, ...L });
+  text('南门', 640, 1422, { size: 43, weight: 400, ...L });
+
+  // 花园 / 路名 / 合翠
+  text('北大门花园', -6, 1258, { size: 42, weight: 400, ...L });
+  text('同路', -8, 1476, { size: 42, weight: 400, ...L });
+  text('合', 1233, 500, { size: 50, weight: 500, color: '#f1fafd', halo: 9, haloColor: '#8fb6c9', align: 'center' });
+  text('翠', 1233, 556, { size: 50, weight: 500, color: '#f1fafd', halo: 9, haloColor: '#8fb6c9', align: 'center' });
+
+  // 高德地图 logo
+  ctx.save();
+  ctx.translate(30, 1592 + MB);
+  ctx.fillStyle = '#4a9bf5';
+  ctx.beginPath(); ctx.moveTo(0, 44); ctx.lineTo(26, 0); ctx.lineTo(34, 34); ctx.lineTo(6, 52); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7ec4ff';
+  ctx.beginPath(); ctx.moveTo(4, 44); ctx.lineTo(22, 12); ctx.lineTo(28, 32); ctx.closePath(); ctx.fill();
+  text('高德地图', 48, 42, { size: 40, weight: 500, color: '#5b6470', halo: 6 });
+  ctx.restore();
+}
+
+/* ---------------- POI 图钉 ---------------- */
+function pin(x, y, { color = '#4f7fd0', ring = '#ffffff', r = 26, tail = 32 } = {}) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r, Math.PI * 0.15, Math.PI * 0.85, true);
+  ctx.lineTo(x, y + tail);
+  ctx.closePath();
+  ctx.fillStyle = color; ctx.fill();
+  ctx.strokeStyle = ring; ctx.lineWidth = 4; ctx.stroke();
+  ctx.restore();
+}
+
+function drawPois() {
+  // P 停车场
+  pin(628, 42, { color: '#4a63c8', r: 24, tail: 26 });
+  text('P', 628, 54, { size: 32, weight: 700, color: '#fff', align: 'center' });
+
+  // 警务室（灰）
+  pin(56, 180, { color: '#8b949e', r: 26, tail: 28 });
+  ctx.fillStyle = '#fff';
+  star(56, 172, 12, 5, 4.6);
+
+  // 体委（蓝，学士帽）
+  pin(128, 660, { color: '#4f8be0', r: 25, tail: 30 });
+  ctx.save(); ctx.translate(128, 655);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(0, -12); ctx.lineTo(13, -4); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-9, -1, 18, 5);
+  ctx.restore();
+
+  // 风雨操场（蓝圆 + 相机）
+  ctx.fillStyle = '#4f8be0';
+  ctx.beginPath(); ctx.arc(680, 812, 27, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(680, 812, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4f8be0';
+  ctx.beginPath(); ctx.arc(680, 812, 7, 0, Math.PI * 2); ctx.fill();
+
+  // 出入口 / 南门（蓝灰箭头）
+  for (const [x, y] of [[1090, 742], [604, 1404]]) {
+    pin(x, y, { color: '#5e7b9a', r: 26, tail: 30 });
+    ctx.save(); ctx.translate(x, y - 2);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(-11, 8); ctx.lineTo(-11, -2); ctx.quadraticCurveTo(-11, -9, -3, -9);
+    ctx.lineTo(5, -9); ctx.lineTo(2, -13); ctx.lineTo(11, -6); ctx.lineTo(2, 1); ctx.lineTo(5, -3);
+    ctx.lineTo(-4, -3); ctx.quadraticCurveTo(-6, -3, -6, 0); ctx.lineTo(-6, 8); ctx.closePath();
+    ctx.fill(); ctx.restore();
+  }
+}
+
+function star(cx, cy, R, n, r) {
+  ctx.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const rad = i % 2 ? r : R;
+    const a = -Math.PI / 2 + i * Math.PI / n;
+    const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+/* ---------------- 打卡点 ---------------- */
+function drawBeacons() {
+  for (const [x, y] of MAP.beacons) {
+    ctx.save();
+    // 绿色水滴底
+    ctx.beginPath();
+    ctx.arc(x, y, 20, Math.PI * 0.12, Math.PI * 0.88, true);
+    ctx.lineTo(x, y + 40);
+    ctx.closePath();
+    ctx.fillStyle = '#38b96b'; ctx.fill();
+    // 白心
+    ctx.beginPath(); ctx.arc(x, y, 13.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---------------- 起点 / 终点 徽标 ---------------- */
+function badge(cx, cy, label, round = false) {
+  ctx.save();
+  ctx.fillStyle = '#1e2b3f';
+  if (round) {
+    ctx.beginPath(); ctx.arc(cx, cy, 33, 0, Math.PI * 2); ctx.fill();
+  } else {
+    rr(cx - 30, cy - 31, 60, 62, 8); ctx.fill();
+  }
+  text(label, cx, cy + 1, { size: 38, weight: 500, color: '#fff', align: 'center', baseline: 'middle' });
+  ctx.restore();
+}
+
+/* =========================================================================
+   轨迹生成
+   ========================================================================= */
+function ovalPoints(step = 2.2) {
+  const t = MAP.track;
+  const pts = [];
+  const rx = t.halfW, ryT = t.straightTop - t.top, ryB = t.bot - t.straightBot;
+  // 逆时针（CCW）：左直道（自上而下）-> 下弯道（自左向右）-> 右直道（自下而上）-> 上弯道（自右向左）
+  for (let y = t.straightTop; y <= t.straightBot; y += step) pts.push({ x: t.cx - rx, y, nx: -1, ny: 0 });
+  const nBot = Math.max(24, Math.round((Math.PI * (rx + ryB) / 2) / step));
+  for (let i = 1; i < nBot; i++) {
+    const a = Math.PI - Math.PI * i / nBot;
+    const x = t.cx + Math.cos(a) * rx, y = t.straightBot + Math.sin(a) * ryB;
+    pts.push({ x, y, nx: Math.cos(a), ny: Math.sin(a) * (rx / ryB) });
+  }
+  for (let y = t.straightBot; y >= t.straightTop; y -= step) pts.push({ x: t.cx + rx, y, nx: 1, ny: 0 });
+  const nTop = Math.max(24, Math.round((Math.PI * (rx + ryT) / 2) / step));
+  for (let i = 1; i < nTop; i++) {
+    const a = Math.PI * i / nTop;
+    const x = t.cx + Math.cos(a) * rx, y = t.straightTop - Math.sin(a) * ryT;
+    pts.push({ x, y, nx: Math.cos(a), ny: -Math.sin(a) * (rx / ryT) });
+  }
+  // 归一化外法线
+  for (const p of pts) {
+    const l = Math.hypot(p.nx, p.ny) || 1;
+    p.nx /= l; p.ny /= l;
+  }
+  return pts;
+}
+
+/** 轨迹配色：照抄 NewRunRecordInfoActivity.R() 分档表；
+ *  服务端 speed 字段实为配速 min/km（快跑 ~5.5 落 <6 橙红，均速 6~9 黄，慢走 >=10 翠绿） */
+const SPEED_TABLE = [
+  [0, 2, 0xE9, 0x40, 0x32, 0xFF], [2, 3, 0xE9, 0x40, 0x32, 0xCC],
+  [3, 4, 0xE9, 0x40, 0x32, 0x99], [4, 6, 0xE9, 0x40, 0x32, 0x66],
+  [6, 7, 0xF8, 0xD8, 0x48, 0x66], [7, 8, 0xF8, 0xD8, 0x48, 0x99],
+  [8, 9, 0xF8, 0xD8, 0x48, 0xCC], [9, 10, 0xF8, 0xD8, 0x48, 0xFF],
+  [10, 12, 0x3B, 0xE6, 0x68, 0x4D], [12, 15, 0x3B, 0xE6, 0x68, 0x99],
+  [15, 20, 0x3B, 0xE6, 0x68, 0xCC], [20, 1e9, 0x3B, 0xE6, 0x68, 0xFF],
+];
+function paceColor(pace) {
+  const val = Math.max(0.1, pace);                  // 直接以配速 min/km 查表（对齐原 App 真实字段语义）
+  for (const [lo, hi, r, g, b, a] of SPEED_TABLE) {
+    if (val >= lo && val < hi) return `rgba(${r},${g},${b},${(a / 255).toFixed(3)})`;
+  }
+  return 'rgba(248,216,72,0.8)';
+}
+
+/** 平滑随机漂移：控制点 + Catmull-Rom，t∈[0,1) 返回偏移量（首尾相接） */
+function smoothWander(rng, nCtrl, amp) {
+  const c = new Array(nCtrl + 1);
+  let v = 0;
+  for (let i = 0; i <= nCtrl; i++) {
+    v += (rng() - 0.5) * amp;
+    v = Math.max(-amp * 1.7, Math.min(amp * 1.7, v));
+    c[i] = v;
+  }
+  c[nCtrl] = c[0];
+  return t => {
+    const x = ((t % 1) + 1) % 1 * nCtrl;
+    const k = Math.floor(x), f = x - k;
+    const p0 = c[(k - 1 + nCtrl) % nCtrl], p1 = c[k % nCtrl];
+    const p2 = c[(k + 1) % nCtrl], p3 = c[(k + 2) % nCtrl];
+    return 0.5 * ((2 * p1) + (-p0 + p2) * f
+      + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f
+      + (-p0 + 3 * p1 - 3 * p2 + p3) * f * f * f);
+  };
+}
+
+function drawTrack(run) {
+  const rng = makeRng((run.seed ^ 0x9e3779b9) >>> 0);
+  const J = Math.min(1, Math.max(0, run.jitter ?? 0.6));
+
+  // ---- 整个圈做极小的旋转/伸缩：每个人跑出来的圈都不会和跑道完美重合 ----
+  const base = ovalPoints(2.0);
+  const cx = MAP.track.cx, cy = (MAP.track.straightTop + MAP.track.straightBot) / 2;
+  const rot = rng.range(-0.013, 0.013), sx = 1 + rng.range(-0.010, 0.010), sy = 1 + rng.range(-0.010, 0.010);
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+  const pts = base.map(p => {
+    const dx = (p.x - cx) * sx, dy = (p.y - cy) * sy;
+    return { x: cx + dx * cr - dy * sr, y: cy + dx * sr + dy * cr, nx: p.nx, ny: p.ny };
+  });
+  // 把环路起点挪到「始」徽标所在位置
+  {
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const d = Math.hypot(pts[i].x - 420, pts[i].y - 644);
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best) pts.push.apply(pts, pts.splice(0, best));
+  }
+  const total = pts.length;
+
+  // 一圈的真实周长（像素），用来核对"轨迹长度 = 里程 × 比例尺"
+  let perim = 0;
+  for (let i = 0; i < total; i++) {
+    const a = pts[i], b = pts[(i + 1) % total];
+    perim += Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  const pxPerMeter = MAP.pxPerMeter;                    // 瓦片真实比例尺（5.2 px/m）
+  // ---- 里程 → 圈数（按真实周长换算，最后一圈按余量截断）----
+  const lapMeters = perim / pxPerMeter;
+  const lapExact = run.distance * 1000 / lapMeters;
+  const laps = Math.max(1, Math.ceil(lapExact - 1e-6));
+  const lastFrac = Math.max(0.10, Math.min(1, lapExact - (laps - 1)));
+
+  const totalSpread = 9 + 26 * J;   // 圈与圈 1~3 m 的差（5.2 px/m 下），叠出来是软带不是平行线
+  const wscale = Math.max(0.66, Math.min(1, 6 / laps));
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // ---- 入场引线：从场地左侧跑进跑道 ----
+  const y0 = 690;
+  const lead = [
+    { x: 292, y: y0 - 20 }, { x: 320, y: y0 - 24 }, { x: 352, y: y0 - 18 },
+    { x: 378, y: y0 - 4 }, { x: 396, y: y0 + 12 }, { x: 404, y: y0 + 26 },
+  ];
+  const rawGeo = [];
+  for (let i = 0; i < lead.length; i++) {
+    rawGeo.push({ x: lead[i].x, y: lead[i].y, pace: run.pace + 0.55 - i * 0.05 });
+  }
+  ctx.globalAlpha = 0.9;
+  for (let i = 0; i < lead.length - 1; i++) {
+    ctx.strokeStyle = paceColor(run.pace + 0.55 - i * 0.05);
+    ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.moveTo(lead[i].x, lead[i].y); ctx.lineTo(lead[i + 1].x, lead[i + 1].y); ctx.stroke();
+  }
+
+  let drawn = 0;
+  const targetPx = run.distance * 1000 * pxPerMeter;   // 里程换算成像素，画满就停
+  let done = false;
+  // 圈与圈之间铺开但不等距：先按槽位排，再加随机抖动（有的挨得紧、有的散开）
+  const slot = totalSpread / Math.max(1, laps - 1);
+
+  for (let li = 0; li < laps && !done; li++) {
+    const lat = -totalSpread / 2 + li * slot + rng.range(-slot * 0.26, slot * 0.26);
+
+    const lapPace = Math.min(9.6, Math.max(5.0, run.laps[li] ?? run.pace));
+    const nPts = (li === laps - 1) ? Math.max(6, Math.round(total * lastFrac)) : total;
+
+    // 低频蛇形 + 高频小抖，都是平滑的
+    const slow = smoothWander(rng, 7, 1.1 + 2.2 * J);
+    const fast = smoothWander(rng, 31, 0.25 + 0.5 * J);
+    // 四个弯的切内（人不会贴着道沿拐直角弯）
+    const cutA = 1.6 + 1.6 * J, cutB = 1.2 + 1.2 * J;
+    const cut = u => -cutA * Math.exp(-Math.pow((u - 0.37) / 0.055, 2))
+                     - cutB * Math.exp(-Math.pow((u - 0.89) / 0.05, 2));
+
+    const path = [];
+    let spike = 0, spikeAt = rng.int(40, Math.max(60, total - 80));
+    for (let i = 0; i < nPts; i++) {
+      const u = i / total;
+      const spread = 0.62 + 0.55 * Math.exp(-Math.pow((u - 0.38) / 0.34, 2));
+      // 起点附近人都挤在一起，抖动更大（参考图起点那团乱线）
+      const startBuzz = u < 0.02 ? (1 - u / 0.02) * (1.2 + 2.6 * J) : 0;
+      // 偶发 GPS 毛刺：突然偏一下再回来
+      if (i === spikeAt) spike = (rng() > 0.5 ? 1 : -1) * (2 + 3 * J);
+      spike *= 0.82;
+
+      const off = lat * spread + slow(u) + fast(u) + cut(u)
+                + (rng() - 0.5) * startBuzz + spike;
+      path.push({ x: pts[i].x + pts[i].nx * off, y: pts[i].y + pts[i].ny * off });
+    }
+
+    const speeds = [];
+    let drift = 0;
+    const ph = rng() * Math.PI * 2;
+    for (let i = 0; i < nPts; i++) {
+      const u = i / total;
+      drift += (rng() - 0.5) * 0.06;
+      drift *= 0.99;
+      const wave = 0.13 * Math.sin(u * Math.PI * 2 * 0.55 + ph) + 0.035 * Math.sin(u * Math.PI * 2 * 2.2 + ph * 2);
+      // 第一圈起步 6% 是走着进的（原 app 里慢走配速 >=10 呈翠绿色）
+      const warmup = (li === 0) ? Math.max(0, 1 - u / 0.06) * 4.4 : 0;
+      speeds.push(Math.min(11.6, Math.max(4.85, lapPace + drift + wave + warmup)));
+    }
+
+    ctx.globalAlpha = 0.95;
+    ctx.lineWidth = 18 * wscale * (0.92 + rng() * 0.16);
+    let i = 0;
+    while (i < nPts - 1) {
+      const q = Math.round(speeds[i] * 40);
+      let j = i + 1;
+      while (j < nPts - 1 && Math.round(speeds[j] * 40) === q) j++;
+      ctx.strokeStyle = paceColor(speeds[i]);
+      ctx.beginPath();
+      ctx.moveTo(path[i].x, path[i].y);
+      for (let k = i + 1; k <= j; k++) {
+        const segLen = Math.hypot(path[k].x - path[k - 1].x, path[k].y - path[k - 1].y);
+        if (drawn + segLen >= targetPx) {
+          // 末段按剩余长度裁断，保证总长 = 里程
+          const t = (targetPx - drawn) / (segLen || 1);
+          const ex = path[k - 1].x + (path[k].x - path[k - 1].x) * t;
+          const ey = path[k - 1].y + (path[k].y - path[k - 1].y) * t;
+          ctx.lineTo(ex, ey);
+          rawGeo.push({ x: ex, y: ey, pace: speeds[k - 1] });
+          drawn = targetPx;
+          ctx.stroke();
+          done = true;
+          break;
+        }
+        ctx.lineTo(path[k].x, path[k].y);
+        if (k % 3 === 0 || k === j) rawGeo.push({ x: path[k].x, y: path[k].y, pace: speeds[k] });
+        drawn += segLen;
+      }
+      if (done) { if (drawn >= targetPx) ctx.stroke(); break; }
+      ctx.stroke();
+      i = j;
+    }
+  }
+
+  ctx.restore();
+
+  run.geoPoints = rawGeo.map((p, idx) => {
+    const [lon, lat] = pxToGeo(p.x, p.y);
+    return [lon, lat, idx * 2, p.pace, null];
+  });
+  // 自检：画出来的长度要对得上里程（1 m = pxPerMeter 像素）
+  run.trackLength = { drawnPx: drawn, expectPx: run.distance * 1000 * pxPerMeter, pxPerMeter, laps, lastFrac };
+  console.log('[TRACK]', run.distance, 'km →', laps, '圈(末圈', lastFrac.toFixed(2) + ')',
+    '长度', (drawn / pxPerMeter).toFixed(0), 'm / 里程', (run.distance * 1000).toFixed(0), 'm');
+}
+
+/* ---------------- 缩放按钮 ---------------- */
+function drawZoom() {
+  ctx.save();
+  ctx.shadowColor = 'rgba(20,26,22,.14)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = 'rgba(255,255,255,.97)';
+  rr(1106, 1312 + MB, 128, 190, 10); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#e4e5e2'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(1106, 1407 + MB); ctx.lineTo(1234, 1407 + MB); ctx.stroke();
+  ctx.strokeStyle = '#454545'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(1146, 1359 + MB); ctx.lineTo(1194, 1359 + MB);
+  ctx.moveTo(1170, 1335 + MB); ctx.lineTo(1170, 1383 + MB); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1146, 1452 + MB); ctx.lineTo(1194, 1452 + MB); ctx.stroke();
+}
+
+/* =========================================================================
+   GCJ-02 配准映射、GeoJSON 渲染与实时四级体检引擎
+   ========================================================================= */
+const GEO_REF = { lon0: 117.206315, lat0: 31.773938, cx: 632, cy: 808, scale: MAP.pxPerMeter };
+const VALID_SPEED_SET = (() => {
+  const s = new Set();
+  for (let q = 40; q <= 650; q++) {
+    const v = q / 100;
+    const p = Math.floor((1000 / (60 * v)) * 100 + 1e-9) / 100;
+    s.add(p.toFixed(2));
+  }
+  return s;
+})();
+
+function geoToPx(lon, lat) {
+  // 与 yz_route 同源：1° ≈ 111320m（经度再乘 cos(lat)）；旧版 111422.8/110884.0 与底图 5.2px/m 不同源
+  const M_PER_DEG = 111320.0;
+  const kx = M_PER_DEG * Math.cos(GEO_REF.lat0 * Math.PI / 180);
+  const mx = (lon - GEO_REF.lon0) * kx;
+  const my = (lat - GEO_REF.lat0) * M_PER_DEG;
+  return { x: GEO_REF.cx + mx * GEO_REF.scale, y: GEO_REF.cy - my * GEO_REF.scale };
+}
+function pxToGeo(x, y) {
+  const kx = 111320.0 * Math.cos(GEO_REF.lat0 * Math.PI / 180);
+  return [
+    GEO_REF.lon0 + (x - GEO_REF.cx) / (kx * GEO_REF.scale),
+    GEO_REF.lat0 - (y - GEO_REF.cy) / (111320.0 * GEO_REF.scale),
+  ];
+}
+
+function isF32Exact(val) {
+  if (!isFinite(val)) return false;
+  const f = Math.fround(val);
+  return Math.abs(f - val) <= Math.max(1e-7, Math.abs(val) * 1e-6);
+}
+
+function computeRunDiagnostics(ext) {
+  if (ext.diag) return ext.diag;
+  const pts = ext.points || [];
+  let f32Hits = 0, f32Tot = 0, latHits = 0, latTot = 0, walkPts = 0;
+  const spds = [];
+  for (let i = 0; i < pts.length; i++) {
+    const spd = pts[i][3];
+    const mil = pts[i][4];
+    if (spd > 0) {
+      spds.push(spd);
+      latTot++;
+      if (VALID_SPEED_SET.has(spd.toFixed(2))) latHits++;
+      if (spd >= 9.0) walkPts++;
+    }
+    if (mil != null && isFinite(mil)) {
+      f32Tot++;
+      if (isF32Exact(mil)) f32Hits++;
+    }
+  }
+  const f32Ratio = f32Tot ? f32Hits / f32Tot : 1;
+  const latRatio = latTot ? latHits / latTot : 1;
+  const spdStd = spds.length > 2 ? (() => {
+    const m = spds.reduce((a, b) => a + b, 0) / spds.length;
+    return Math.sqrt(spds.reduce((a, b) => a + (b - m) ** 2, 0) / spds.length);
+  })() : 0;
+
+  let deepHits = 0, edgeHits = 0;
+  if (!(ext.obstacles && ext.obstacles.length)) {
+    // 粗略以操场中心评估是否深度斜穿核心腹地
+    const cpx = MAP.track.cx, topY = MAP.track.straightTop, botY = MAP.track.straightBot;
+    const rCore = (MAP.field.x1 - MAP.field.x0) * 0.34;
+    const rEdge = (MAP.field.x1 - MAP.field.x0) * 0.48;
+    for (const p of pts) {
+      const { x, y } = geoToPx(p[0], p[1]);
+      const cy = y < topY ? topY : (y > botY ? botY : y);
+      const d = Math.hypot(x - cpx, y - cy);
+      if (d < rCore) deepHits++;
+      if (d < rEdge) edgeHits++;
+    }
+  }
+  return {
+    tier1_passed: f32Ratio >= 0.98 && latRatio >= 0.98 && (ext.is_geojson || spdStd >= 0.05),
+    tier2_passed: deepHits === 0,
+    deep_infield_hits: deepHits,
+    infield_edge_hits: edgeHits,
+    f32_ratio: f32Ratio,
+    speed_lattice_ratio: latRatio,
+    walk_frac: pts.length ? +(walkPts / pts.length).toFixed(3) : 0,
+    spd_std: +spdStd.toFixed(2),
+  };
+}
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function drawSparkline(spds, fallbackPace) {
+  const sp = document.getElementById('spark');
+  if (!sp) return;
+  const sctx = sp.getContext('2d');
+  const w = sp.width, h = sp.height;
+  sctx.clearRect(0, 0, w, h);
+  sctx.fillStyle = '#0b0e13';
+  sctx.fillRect(0, 0, w, h);
+  const vals = (spds && spds.length >= 2) ? spds : [fallbackPace || 6.5, fallbackPace || 6.5];
+  const lo = Math.min(4.2, ...vals), hi = Math.max(11.5, ...vals);
+  sctx.strokeStyle = 'rgba(124,196,255,0.22)';
+  sctx.lineWidth = 1;
+  sctx.beginPath();
+  sctx.moveTo(0, h * 0.5); sctx.lineTo(w, h * 0.5); sctx.stroke();
+  for (let i = 0; i < vals.length - 1; i++) {
+    const x1 = (i / (vals.length - 1)) * (w - 8) + 4;
+    const x2 = ((i + 1) / (vals.length - 1)) * (w - 8) + 4;
+    const y1 = h - 6 - ((vals[i] - lo) / (hi - lo || 1)) * (h - 12);
+    const y2 = h - 6 - ((vals[i + 1] - lo) / (hi - lo || 1)) * (h - 12);
+    sctx.strokeStyle = paceColor(vals[i]);
+    sctx.lineWidth = 2;
+    sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.stroke();
+  }
+}
+
+function updateDiagPanel(run, ext) {
+  const badgesEl = document.getElementById('diagBadges');
+  const metaEl = document.getElementById('diagMeta');
+  if (!badgesEl || !metaEl) return;
+  if (!ext) {
+    badgesEl.innerHTML =
+      '<div class="badge ok">T1 协议: 程序模拟</div>' +
+      '<div class="badge ok">T2 几何: 逆时针闭环</div>' +
+      '<div class="badge ok">T3 分布: 跑走波动</div>' +
+      '<div class="badge ok">T4 多样性: Fréchet随机</div>';
+    drawSparkline(run.laps || [run.pace], run.pace);
+    metaEl.textContent = `模式=procedural | 圈数≈${Math.ceil(run.distance * 2.5)} | 可在上方切换实测对比样本`;
+    return;
+  }
+  const dg = computeRunDiagnostics(ext);
+  const t1ok = !!dg.tier1_passed;
+  const t2ok = !!dg.tier2_passed;
+  const t3ok = (dg.walk_frac || 0) >= 0.03 || (dg.spd_std || 1) >= 0.4;
+  const t4ok = t1ok && t2ok && t3ok;
+  badgesEl.innerHTML =
+    `<div class="badge ${t1ok ? 'ok' : 'bad'}">T1 协议: ${t1ok ? 'PASS' : 'FAIL'} (${Math.round((dg.speed_lattice_ratio || 1) * 100)}%)</div>` +
+    `<div class="badge ${t2ok ? 'ok' : 'bad'}">T2 物理: ${t2ok ? 'PASS' : 'FAIL'} (核心:${escHtml(dg.deep_infield_hits ?? 0)})</div>` +
+    `<div class="badge ${t3ok ? 'ok' : 'warn'}">T3 步态: 慢走${Math.round((dg.walk_frac || 0) * 100)}%</div>` +
+    `<div class="badge ${t4ok ? 'ok' : 'bad'}">T4 综合: ${escHtml(ext.badge || (t4ok ? '自然真实' : '异常可疑'))}</div>`;
+  drawSparkline((ext.points || []).map(p => p[3]).filter(v => v > 0), run.pace);
+  const extraTxt = dg.series_frechets_m
+    ? ` | Fréchet=${dg.series_frechets_m.filter(v => v != null).join('/')}m`
+    : ` | 边缘踩线=${dg.infield_edge_hits ?? 0}点 | f32=${Math.round((dg.f32_ratio || 1) * 100)}%`;
+  metaEl.textContent = `${ext.title || '自定义轨迹'}${extraTxt}`;
+}
+
+function drawExternalScene(ext) {
+  const showFence = !document.getElementById('showFence') || document.getElementById('showFence').checked;
+  const showObs = !document.getElementById('showObs') || document.getElementById('showObs').checked;
+  const pxPts = (ext.points || []).map(p => ({ ...geoToPx(p[0], p[1]), pace: p[3] || ext.pace }));
+  const fencePx = (ext.fence || []).map(p => geoToPx(p[0], p[1]));
+  const cpsPx = (ext.checkpoints || []).map(p => geoToPx(p[0], p[1]));
+  const obsPx = (ext.obstacles || []).map(r => r.map(p => geoToPx(p[0], p[1])));
+
+  // 判断是否超出标准田径场视口：若超出，则等比缩放平移画布以完整展示校园越野路网与轨迹
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const p of pxPts.concat(fencePx, cpsPx)) {
+    if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y;
+    if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y;
+  }
+  const needFit = (pxPts.length > 0) && (minX < 90 || maxX > W - 90 || minY < 110 || maxY > H - 110);
+  const pad = 110;
+  const sc = needFit ? Math.min((W - 2 * pad) / Math.max(120, maxX - minX), (H - 2 * pad) / Math.max(120, maxY - minY)) : 1;
+  const ox = needFit ? (W * 0.5 - ((minX + maxX) * 0.5) * sc) : 0;
+  const oy = needFit ? (H * 0.5 - ((minY + maxY) * 0.5) * sc) : 0;
+  const invScale = needFit ? (1 / Math.max(0.05, sc)) : 1;
+
+  ctx.save();
+  if (needFit) {
+    ctx.fillStyle = ST.bg || '#eef2f5';
+    ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(sc, 0, 0, sc, ox, oy);
+    drawBase();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(sc, sc);
+  } else {
+    drawBase();
+  }
+
+  if (showObs) {
+    if (obsPx.length) {
+      ctx.fillStyle = 'rgba(220, 68, 55, 0.22)';
+      ctx.strokeStyle = 'rgba(200, 48, 38, 0.72)';
+      ctx.lineWidth = 2 * invScale;
+      for (const ring of obsPx) {
+        if (ring.length < 3) continue;
+        ctx.beginPath();
+        ctx.moveTo(ring[0].x, ring[0].y);
+        for (let i = 1; i < ring.length; i++) ctx.lineTo(ring[i].x, ring[i].y);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    } else {
+      // 标准场芯禁穿核心区提示虚线框
+      const cx = MAP.track.cx, topY = MAP.track.straightTop, botY = MAP.track.straightBot;
+      const rc = (MAP.field.x1 - MAP.field.x0) * 0.34;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(235, 80, 60, 0.45)';
+      ctx.setLineDash([10, 8]);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, topY, rc, Math.PI, 0);
+      ctx.lineTo(cx + rc, botY);
+      ctx.arc(cx, botY, rc, 0, Math.PI);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  if (showFence && fencePx.length >= 3) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(34, 150, 74, 0.78)';
+    ctx.setLineDash([14, 10]);
+    ctx.lineWidth = 3 * invScale;
+    ctx.beginPath();
+    ctx.moveTo(fencePx[0].x, fencePx[0].y);
+    for (let i = 1; i < fencePx.length; i++) ctx.lineTo(fencePx[i].x, fencePx[i].y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 若包含 RunnerPersona 多日叠加轨迹
+  if (ext.series_tracks && ext.series_tracks.length > 1) {
+    const colors = ['rgba(47,124,246,0.52)', 'rgba(232,120,24,0.58)', 'rgba(139,92,246,0.62)'];
+    for (let s = 0; s < ext.series_tracks.length - 1; s++) {
+      const tr = ext.series_tracks[s].map(p => geoToPx(p[0], p[1]));
+      ctx.save();
+      ctx.strokeStyle = colors[s % colors.length];
+      ctx.lineWidth = 9 * invScale;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      tr.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // 主轨迹按逐点配速分段着色
+  if (pxPts.length >= 2) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 14 * invScale;
+    ctx.globalAlpha = 0.94;
+    for (let i = 0; i < pxPts.length - 1; i++) {
+      ctx.strokeStyle = paceColor(pxPts[i].pace);
+      ctx.beginPath();
+      ctx.moveTo(pxPts[i].x, pxPts[i].y);
+      ctx.lineTo(pxPts[i + 1].x, pxPts[i + 1].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (showFence && cpsPx.length) {
+    const rad = (ext.card_range_m || 20) * GEO_REF.scale;
+    for (let i = 0; i < cpsPx.length; i++) {
+      const cp = cpsPx[i];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(235, 68, 54, 0.55)';
+      ctx.setLineDash([6 * invScale, 6 * invScale]);
+      ctx.lineWidth = 2.2 * invScale;
+      ctx.beginPath(); ctx.arc(cp.x, cp.y, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(cp.x, cp.y, 13 * invScale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e94032';
+      ctx.beginPath(); ctx.arc(cp.x, cp.y, 8 * invScale, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  } else if (!needFit) {
+    drawBeacons();
+  }
+
+  if (pxPts.length >= 2) {
+    const pStart = pxPts[0], pEnd = pxPts[pxPts.length - 1];
+    ctx.restore();
+    if (ext.end_point && ext.end_point.length >= 2) {
+      const epPx = geoToPx(ext.end_point[0], ext.end_point[1]);
+      ctx.save();
+      ctx.strokeStyle = '#f24e3e';
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(epPx.x * sc + ox, epPx.y * sc + oy, 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    if (ext.via_points && ext.via_points.length) {
+      ext.via_points.forEach((vp, vIdx) => {
+        const vpPx = geoToPx(vp[0], vp[1]);
+        const vx = vpPx.x * sc + ox, vy = vpPx.y * sc + oy;
+        ctx.save();
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath(); ctx.arc(vx, vy, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
+        text(`途${vIdx + 1}`, vx, vy + 1, { size: 24, weight: 700, color: '#fff', align: 'center', baseline: 'middle' });
+        ctx.restore();
+      });
+    }
+    badge(pEnd.x * sc + ox, pEnd.y * sc + oy, '终', true);
+    badge(pStart.x * sc + ox, pStart.y * sc + oy, '始');
+    return;
+  }
+  ctx.restore();
+}
+
+function parseUploadedJson(obj, filename) {
+  // 0) 兼容 studio 纯前端导出/包装格式：{ bundle: {batches, finish_payload, ...} }
+  if (obj && obj.bundle && !obj.batches) obj = obj.bundle;
+  // 1) GeoJSON FeatureCollection / Feature
+  let coords = null, props = {};
+  if (obj.type === 'FeatureCollection' && obj.features && obj.features.length) {
+    const ft = obj.features.find(f => f.geometry && f.geometry.type === 'LineString') || obj.features[0];
+    coords = ft.geometry && ft.geometry.coordinates;
+    props = ft.properties || {};
+  } else if (obj.type === 'Feature' && obj.geometry) {
+    coords = obj.geometry.coordinates;
+    props = obj.properties || {};
+  } else if (obj.batches && obj.finish_payload) {
+    // 2) assemble_session_bundle
+    const fin = obj.finish_payload;
+    const pts = [];
+    for (const b of obj.batches) {
+      for (const c of (b.cardPointList || [])) {
+        const [lo, la] = String(c.point).split(',').map(Number);
+        pts.push([lo, la, +c.runTime || 0, +c.speed || 0, +c.runMileage || 0, +c.runStep || 0, +c.ts || 0]);
+      }
+    }
+    return {
+      id: 'uploaded', title: filename || '导入会话载荷', badge: 'UPLOAD · 会话包',
+      distance_km: +fin.recordMileage || 2.0, pace: +fin.recodePace || 6.0,
+      duration_s: +fin.duration || (pts.length ? pts[pts.length - 1][2] : 600),
+      cadence: +fin.recodeCadence || 150, start_time: fin.recordStartTime || '2026-11-27 08:00:00',
+      grade: true, points: pts,
+      checkpoints: (fin.manageList || []).map(m => String(m.point).split(',').map(Number)),
+    };
+  } else if (obj.data && Array.isArray(obj.data.pointsList)) {
+    const d = obj.data;
+    const pts = d.pointsList.map(c => {
+      const [lo, la] = String(c.point).split(',').map(Number);
+      return [lo, la, +c.runTime || 0, +c.speed || 0, +c.runMileage || 0, +c.runStep || 0, +c.ts || 0];
+    });
+    return {
+      id: 'uploaded', title: filename || '上游任务表', badge: 'UPLOAD · 任务表',
+      distance_km: +d.recordMileage || 2.0, pace: +d.recodePace || 6.0,
+      duration_s: +d.duration || 600, cadence: Math.round(+d.recodeCadence || 150),
+      start_time: '2026-11-27 08:00:00', grade: true, points: pts,
+      checkpoints: (d.manageList || []).map(m => String(m.point).split(',').map(Number)),
+    };
+  }
+  if (!Array.isArray(coords) || coords.length < 2) throw new Error('未能识别有效的经纬度点列');
+  let distM = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const dx = (coords[i][0] - coords[i - 1][0]) * 111422.8 * Math.cos(coords[i][1] * Math.PI / 180);
+    const dy = (coords[i][1] - coords[i - 1][1]) * 110884.0;
+    distM += Math.hypot(dx, dy);
+  }
+  const dur = +props.duration_s || Math.max(60, coords.length * 2);
+  const pace = +(props.pace || ((dur / 60) / Math.max(0.1, distM / 1000))).toFixed(2);
+  return {
+    id: 'uploaded', title: filename || '导入 GeoJSON', badge: 'UPLOAD · GeoJSON',
+    is_geojson: true,
+    distance_km: +(distM / 1000).toFixed(2), pace, duration_s: dur,
+    cadence: +props.cadence || 155, start_time: props.start_time || '2026-11-27 08:00:00',
+    grade: true, points: coords.map((c, idx) => [c[0], c[1], idx * 2, pace, null]),
+  };
+}
+
+let activeExternal = null;
+let phoneMap = null;
+let phoneMapGen = 0;
+let phoneMapMode = (() => {
+  const qp = new URLSearchParams(location.search);
+  if (qp.has('map')) return qp.get('map');
+  if (qp.has('clean')) return 'vector_offline';
+  // 仓库版默认走「原画布」离线矢量图：拆封即用/无网也能直接看到地图与轨迹；
+  // 需要在线底图时点顶部「高德/卫星/OSM/JSAPI」，或 ?map=amap_vec。
+  try { return localStorage.getItem('yz_phone_map_mode') || 'vector_offline'; } catch (e) { return 'vector_offline'; }
+})();
+let lastLiveSceneKey = '';
+
+function buildPhoneMapPacket(run, ext) {
+  if (ext && ext.points && ext.points.length >= 2) return ext;
+  return {
+    fence: [[117.20585,31.77315],[117.20695,31.77315],[117.20702,31.77475],[117.20588,31.77475]],
+    checkpoints: MAP.beacons.map(b => pxToGeo(b[0], b[1])),
+    card_range_m: 20,
+    obstacles: [],
+    points: run.geoPoints || [],
+  };
+}
+
+function syncQuickMapBar() {
+  const sel = document.getElementById('phoneMapSel');
+  if (sel) sel.value = phoneMapMode;
+  document.querySelectorAll('#quickMapBar button').forEach(b => {
+    b.classList.toggle('active', b.dataset.map === phoneMapMode);
+  });
+}
+
+async function switchPhoneMapMode(nextMode) {
+  const myGen = ++phoneMapGen;
+  phoneMapMode = nextMode || 'amap_vec';
+  syncQuickMapBar();
+  try { localStorage.setItem('yz_phone_map_mode', phoneMapMode); } catch (e) {}
+  const host = document.getElementById('livePhoneMap');
+  if (!host || !window.YZMapAdapter) return;
+  if (!phoneMap) {
+    phoneMap = window.YZMapAdapter.create(host, {
+      initialMode: phoneMapMode,
+      editableStart: false,
+      showFence: !document.getElementById('showFence') || document.getElementById('showFence').checked,
+      showObs: !document.getElementById('showObs') || document.getElementById('showObs').checked,
+    });
+  }
+  const isLive = phoneMapMode !== 'vector_offline';
+  host.classList.toggle('on', isLive);
+  if (!isLive) {
+    try { await phoneMap.setMode('vector_offline'); } catch (e) {}
+    return;
+  }
+  fit();
+  try {
+    const ok = await phoneMap.setMode(phoneMapMode);
+    if (!ok || myGen !== phoneMapGen) return;
+    const pkt = buildPhoneMapPacket(run, activeExternal);
+    phoneMap.setData(pkt, {
+      fit: true,
+      showFence: !document.getElementById('showFence') || document.getElementById('showFence').checked,
+      showObs: !document.getElementById('showObs') || document.getElementById('showObs').checked,
+    });
+  } catch (err) {
+    if (myGen !== phoneMapGen) return;
+    if (err && err.message === 'NO_AMAP_KEY') {
+      window.YZMapAdapter.openKeyModal(
+        () => switchPhoneMapMode('amap_jsapi'),
+        () => switchPhoneMapMode('amap_vec')
+      );
+      return;
+    }
+    phoneMapMode = 'vector_offline';
+    host.classList.remove('on');
+    syncQuickMapBar();
+    toast('在线地图不可达，已切回本地离线矢量画布');
+  }
+}
+
+/* =========================================================================
+   渲染入口
+   ========================================================================= */
+function render(run) {
+  window.__lastRun = run;
+  ctx.clearRect(0, 0, W, H);
+  if (activeExternal) {
+    drawExternalScene(activeExternal);
+  } else {
+    drawBase();
+    drawTrack(run);
+    drawBeacons();
+    badge(MAP.endBadge.x, MAP.endBadge.y, '终', true);
+    badge(MAP.startBadge.x, MAP.startBadge.y, '始');
+  }
+  drawZoom();
+
+  if (phoneMap && phoneMapMode !== 'vector_offline' && innerWidth >= 20 && innerHeight >= 20) {
+    const pkt = buildPhoneMapPacket(run, activeExternal);
+    const scKey = activeExternal ? `${activeExternal.id || 'ext'}:${(activeExternal.fence || [])[0]}` : 'proc';
+    const shouldFit = scKey !== lastLiveSceneKey;
+    lastLiveSceneKey = scKey;
+    phoneMap.setData(pkt, {
+      fit: shouldFit,
+      showFence: !document.getElementById('showFence') || document.getElementById('showFence').checked,
+      showObs: !document.getElementById('showObs') || document.getElementById('showObs').checked,
+    });
+  }
+
+  const $ = id => document.getElementById(id);
+  const ext = activeExternal;
+  const distShow = ext ? ext.distance_km : run.distance;
+  const paceShow = ext ? ext.pace : run.pace;
+  const secShow = ext ? ext.duration_s : run.seconds;
+  const cadShow = ext ? ext.cadence : run.cadence;
+  const startShow = ext ? ext.start_time : fmtDate(run.start);
+  const gradeShow = ext ? ext.grade : run.grade;
+
+  $('distNum').textContent = distShow.toFixed(1);
+  $('pace').textContent = paceShow.toFixed(2);
+  $('dur').textContent = fmtDuration(secShow);
+  $('cad').textContent = String(cadShow);
+  $('started').textContent = '开始时间: ' + startShow;
+  $('grade').textContent = gradeShow ? '成绩合格' : '成绩不合格';
+
+  // 状态栏时间：截图上的开始时间早于“现在”，这里保持固定的参考状态栏
+  document.title = `健跑详情 · ${distShow.toFixed(1)}公里 · ${paceShow.toFixed(2)}'`;
+  const sum = $('sum');
+  if (sum) sum.textContent = ext
+    ? `${ext.badge || 'CUSTOM'} · ${distShow.toFixed(2)} km · ${paceShow.toFixed(2)}' · ${fmtDuration(secShow)} · ${cadShow} spm\n${startShow} · ${(ext.points || []).length} 点`
+    : `seed ${run.seed} · ${run.distance.toFixed(1)} km · ${run.pace.toFixed(2)}' · ${fmtDuration(run.seconds)} · ${run.cadence} spm\n${fmtDate(run.start)} · 轨迹偏移 ${Math.round(run.jitter * 100)}%`;
+  updateDiagPanel(run, ext);
+}
+
+/* ---------------- 参数模型 ---------------- */
+const DEFAULTS = {
+  distMin: 1.8, distMax: 2.4,      // km
+  paceMin: 6.35, paceMax: 7.25,    // min/km
+  cadMin: 136, cadMax: 152,        // 步/分
+  autoStart: true,                 // 随机开始时间
+  startAt: '2026-11-18T07:19:00',  // 指定开始时间（autoStart=false 时生效）
+  jitter: 0.6,                     // 轨迹随机偏移强度 0..1
+};
+
+function num(v, lo, hi, dft) {
+  const n = parseFloat(v);
+  return isNaN(n) ? dft : Math.min(hi, Math.max(lo, n));
+}
+function normalizeCfg(c) {
+  const o = Object.assign({}, DEFAULTS, c || {});
+  o.distMin = num(o.distMin, 0.3, 21, DEFAULTS.distMin);
+  o.distMax = num(o.distMax, 0.3, 21, DEFAULTS.distMax);
+  if (o.distMin > o.distMax) { const t = o.distMin; o.distMin = o.distMax; o.distMax = t; }
+  o.paceMin = num(o.paceMin, 3, 14, DEFAULTS.paceMin);
+  o.paceMax = num(o.paceMax, 3, 14, DEFAULTS.paceMax);
+  if (o.paceMin > o.paceMax) { const t = o.paceMin; o.paceMin = o.paceMax; o.paceMax = t; }
+  o.cadMin = Math.round(num(o.cadMin, 100, 220, DEFAULTS.cadMin));
+  o.cadMax = Math.round(num(o.cadMax, 100, 220, DEFAULTS.cadMax));
+  if (o.cadMin > o.cadMax) { const t = o.cadMin; o.cadMin = o.cadMax; o.cadMax = t; }
+  o.jitter = num(o.jitter, 0, 1, DEFAULTS.jitter);
+  o.autoStart = o.autoStart !== false;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{1,2}:\d{2}/.test(String(o.startAt))) o.startAt = DEFAULTS.startAt;
+  return o;
+}
+
+let CFG = normalizeCfg({});
+if (new URLSearchParams(location.search).has('clean')) document.body.classList.add('clean');
+
+/* ---------------- URL 参数 ---------------- */
+const qs = new URLSearchParams(location.search);
+if (qs.has('dmin') || qs.has('dmax') || qs.has('pmin') || qs.has('pmax') || qs.has('cmin') || qs.has('cmax') || qs.has('start') || qs.has('jitter')) {
+  CFG = normalizeCfg({
+    distMin: qs.get('dmin'), distMax: qs.get('dmax'),
+    paceMin: qs.get('pmin'), paceMax: qs.get('pmax'),
+    cadMin: qs.get('cmin'), cadMax: qs.get('cmax'),
+    jitter: qs.get('jitter'),
+    autoStart: qs.has('start') ? false : undefined,
+    startAt: qs.get('start') || undefined,
+  });
+}
+
+/* ---------------- 面板 ---------------- */
+const $ = id => document.getElementById(id);
+
+function syncPanel() {
+  if (!$('dmin')) return;
+  $('dmin').value = CFG.distMin.toFixed(1);
+  $('dmax').value = CFG.distMax.toFixed(1);
+  $('pmin').value = CFG.paceMin.toFixed(2);
+  $('pmax').value = CFG.paceMax.toFixed(2);
+  $('cmin').value = CFG.cadMin;
+  $('cmax').value = CFG.cadMax;
+  $('sauto').checked = CFG.autoStart;
+  const dt = new Date(CFG.startAt);
+  const d = isNaN(dt.getTime()) ? new Date() : dt;
+  $('sdate').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  $('stime').value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $('sdate').disabled = $('stime').disabled = CFG.autoStart;
+  $('jitter').value = Math.round(CFG.jitter * 100);
+  $('jval').textContent = Math.round(CFG.jitter * 100) + '%';
+  $('seedTag').textContent = 'seed ' + seed;
+}
+
+function readPanel() {
+  CFG = normalizeCfg({
+    distMin: $('dmin').value, distMax: $('dmax').value,
+    paceMin: $('pmin').value, paceMax: $('pmax').value,
+    cadMin: $('cmin').value, cadMax: $('cmax').value,
+    autoStart: $('sauto').checked,
+    startAt: ($('sdate').value || '2026-11-18') + 'T' + ($('stime').value || '07:19'),
+    jitter: parseFloat($('jitter').value) / 100,
+  });
+}
+
+function cfgToUrl(sd) {
+  // 保留已有查询参数（from=studio、map 等）；旧版 new URLSearchParams() 会整体覆盖丢失它们
+  const uu = new URL(location.href);
+  const q = uu.searchParams;
+  q.set('seed', sd);
+  q.set('dmin', CFG.distMin.toFixed(1));
+  q.set('dmax', CFG.distMax.toFixed(1));
+  q.set('pmin', CFG.paceMin.toFixed(2));
+  q.set('pmax', CFG.paceMax.toFixed(2));
+  q.set('cmin', String(CFG.cadMin));
+  q.set('cmax', String(CFG.cadMax));
+  q.set('jitter', CFG.jitter.toFixed(2));
+  if (!CFG.autoStart) q.set('start', CFG.startAt.slice(0, 16));
+  return uu.pathname + (q.toString() ? ('?' + q.toString()) : '');
+}
+
+let tipTimer = 0;
+function toast(msg) {
+  const tip = $('tip');
+  tip.textContent = msg;
+  tip.classList.add('on');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => tip.classList.remove('on'), 1800);
+}
+
+/* ---------------- 启动 ---------------- */
+if (qs.has('probe')) {
+  const n = Math.min(2000, parseInt(qs.get('probe'), 10) || 100);
+  const rows = [];
+  for (let sd = 1; sd <= n; sd++) {
+    const r = buildRun(sd, CFG);
+    rows.push([sd, r.distance, +r.pace.toFixed(2), r.seconds, r.cadence,
+               r.start.getHours(), r.start.getMinutes()]);
+  }
+  document.body.innerHTML = '<pre id="probe">' + JSON.stringify(rows) + '</pre>';
+}
+
+let seed = qs.has('seed') ? (parseInt(qs.get('seed'), 10) >>> 0) : (Math.random() * 0xffffffff) >>> 0;
+let run = buildRun(seed, CFG);
+
+function applyStudioTransfer(payload, forceFit) {
+  if (!payload || typeof payload !== 'object') return;
+  activeExternal = payload;
+  if (!qs.has('map') && activeExternal.map_mode && activeExternal.map_mode !== phoneMapMode) {
+    switchPhoneMapMode(activeExternal.map_mode);
+  }
+  render(run);
+  fit();
+  if (forceFit && phoneMap && phoneMapMode !== 'vector_offline' && innerWidth >= 20 && innerHeight >= 20) {
+    phoneMap.resize();
+    phoneMap.fitBounds();
+  }
+}
+
+function initWorkbench() {
+  const sel = $('presetSel');
+  if (sel && window.YZ_PRESETS && Array.isArray(window.YZ_PRESETS.presets)) {
+    for (const p of window.YZ_PRESETS.presets) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.title;
+      sel.appendChild(opt);
+    }
+    const wantPreset = qs.get('preset');
+    if (wantPreset && window.YZ_PRESETS.presets.some(p => p.id === wantPreset)) {
+      sel.value = wantPreset;
+      activeExternal = window.YZ_PRESETS.presets.find(p => p.id === wantPreset);
+    }
+    sel.addEventListener('change', () => {
+      const val = sel.value;
+      if (val === 'procedural') {
+        activeExternal = null;
+      } else {
+        activeExternal = window.YZ_PRESETS.presets.find(p => p.id === val) || null;
+      }
+      render(run);
+    });
+  }
+  const handleFileObj = async file => {
+    if (!file) return;
+    try {
+      const obj = JSON.parse(await file.text());
+      activeExternal = parseUploadedJson(obj, file.name);
+      if (sel) sel.value = 'procedural';
+      render(run);
+      toast('已加载: ' + file.name);
+    } catch (err) {
+      toast('解析失败: ' + err.message);
+    }
+  };
+  if ($('fileBtn') && $('fileIn')) {
+    $('fileBtn').addEventListener('click', () => $('fileIn').click());
+    $('fileIn').addEventListener('change', e => handleFileObj(e.target.files[0]));
+  }
+  if ($('showFence')) $('showFence').addEventListener('change', () => render(run));
+  if ($('showObs')) $('showObs').addEventListener('change', () => render(run));
+  if ($('phoneMapSel')) $('phoneMapSel').addEventListener('change', () => switchPhoneMapMode($('phoneMapSel').value));
+  if ($('phoneKeyBtn')) $('phoneKeyBtn').addEventListener('click', () => {
+    if (window.YZMapAdapter) window.YZMapAdapter.openKeyModal(() => switchPhoneMapMode('amap_jsapi'));
+  });
+  document.querySelectorAll('#quickMapBar button').forEach(b => {
+    b.addEventListener('click', () => switchPhoneMapMode(b.dataset.map));
+  });
+  const bindDropTarget = el => {
+    if (!el) return;
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drop'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drop'));
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      el.classList.remove('drop');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFileObj(e.dataTransfer.files[0]);
+    });
+  };
+  bindDropTarget($('mapWrap'));
+  bindDropTarget($('livePhoneMap'));
+  if (qs.get('from') === 'studio') {
+    try {
+      const raw = localStorage.getItem('yz_studio_transfer');
+      if (raw) {
+        activeExternal = JSON.parse(raw);
+        if (!qs.has('map') && activeExternal && activeExternal.map_mode) phoneMapMode = activeExternal.map_mode;
+      }
+    } catch (e) {}
+    window.addEventListener('storage', ev => {
+      if (ev.key === 'yz_studio_transfer' && ev.newValue) {
+        try {
+          applyStudioTransfer(JSON.parse(ev.newValue), false);
+        } catch (e) {}
+      }
+    });
+  }
+  window.addEventListener('message', ev => {
+    const sameOrigin = (ev.origin === location.origin) || (location.protocol === 'file:');
+    if (!sameOrigin) return;
+    if (ev.data && ev.data.type === 'yz_studio_transfer' && ev.data.payload) {
+      applyStudioTransfer(ev.data.payload, !!ev.data.force_fit);
+    }
+  });
+}
+
+initWorkbench();
+render(run);
+syncPanel();
+syncQuickMapBar();
+if (phoneMapMode !== 'vector_offline') switchPhoneMapMode(phoneMapMode);
+
+function clearExternalMode() {
+  if (activeExternal) {
+    activeExternal = null;
+    if ($('presetSel')) $('presetSel').value = 'procedural';
+  }
+}
+
+function reroll() {
+  clearExternalMode();
+  seed = (Math.random() * 0xffffffff) >>> 0;
+  run = buildRun(seed, CFG);
+  render(run);
+  syncPanel();
+  history.replaceState(null, '', cfgToUrl(seed));
+  toast('已生成 · seed=' + seed);
+}
+
+/* 只改轨迹参数：数据不变，重画轨迹 */
+function redraw() {
+  clearExternalMode();
+  run = buildRun(seed, CFG);
+  render(run);
+  syncPanel();
+  history.replaceState(null, '', cfgToUrl(seed));
+}
+
+$('gear').addEventListener('click', () => $('panel').classList.toggle('on'));
+$('close').addEventListener('click', () => $('panel').classList.remove('on'));
+$('apply').addEventListener('click', () => { readPanel(); reroll(); });
+$('reset').addEventListener('click', () => { CFG = normalizeCfg({}); syncPanel(); reroll(); });
+$('copy').addEventListener('click', async () => {
+  readPanel();
+  const url = cfgToUrl(seed);
+  try { await navigator.clipboard.writeText(url); toast('配置链接已复制'); }
+  catch (e) { toast(url); }
+});
+$('jitter').addEventListener('input', () => { $('jval').textContent = $('jitter').value + '%'; });
+$('jitter').addEventListener('change', () => { readPanel(); redraw(); });
+$('sauto').addEventListener('change', () => {
+  $('sdate').disabled = $('stime').disabled = $('sauto').checked;
+});
+
+document.getElementById('mapWrap').addEventListener('click', () => {
+  if (!activeExternal) reroll();
+});
+addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === 'r' || e.key === 'R') reroll();
+  if (e.key === 's' || e.key === 'S') $('panel').classList.toggle('on');
+});
+
+/* ---------------- 等比缩放适配窗口 ---------------- */
+let wasHiddenViewport = false;
+function fit() {
+  if (innerWidth < 20 || innerHeight < 20) {
+    wasHiddenViewport = true;
+    return;
+  }
+  const s = Math.min(innerWidth / 1256, innerHeight / 2808);
+  const x = (innerWidth - 1256 * s) / 2;
+  const y = (innerHeight - 2808 * s) / 2;
+  document.getElementById('stage').style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  const lm = document.getElementById('livePhoneMap');
+  if (lm && lm.classList.contains('on')) {
+    lm.style.left = x + 'px';
+    lm.style.top = (y + 1084 * s) + 'px';
+    lm.style.width = (1256 * s) + 'px';
+    lm.style.height = (1724 * s) + 'px';
+    if (phoneMap) {
+      phoneMap.resize();
+      if (wasHiddenViewport) phoneMap.fitBounds();
+    }
+  }
+  wasHiddenViewport = false;
+}
+addEventListener('resize', fit);
+addEventListener('orientationchange', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+fit();
+// WebView 首帧的 viewport 常常晚一步确定，补几次重算
+[60, 200, 600, 1500].forEach(t => setTimeout(fit, t));
+window.__fit = fit;
+console.log('[VP]', innerWidth, innerHeight, devicePixelRatio, screen.width, screen.height);
+
+// 供外部脚本 / APK 壳使用：把 "seed=234&dmin=5&jitter=0.9" 这类查询串直接吃掉
+window.__applyQuery = q => {
+  clearExternalMode();
+  const p = new URLSearchParams(q || '');
+  if (!p.toString()) { document.body.classList.add('clean'); return; }
+  if (p.has('clean') || true) document.body.classList.add('clean');
+  CFG = normalizeCfg({
+    distMin: p.get('dmin'), distMax: p.get('dmax'),
+    paceMin: p.get('pmin'), paceMax: p.get('pmax'),
+    cadMin: p.get('cmin'), cadMax: p.get('cmax'),
+    jitter: p.get('jitter'),
+    autoStart: p.has('start') ? false : undefined,
+    startAt: p.get('start') || undefined,
+  });
+  if (p.has('seed')) seed = parseInt(p.get('seed'), 10) >>> 0;
+  run = buildRun(seed, CFG);
+  render(run);
+  syncPanel();
+};
+
+// 供外部脚本使用
+window.__renderSeed = (sd, cfg) => {
+  clearExternalMode();
+  seed = sd >>> 0;
+  if (cfg) CFG = normalizeCfg(cfg);
+  run = buildRun(seed, CFG);
+  render(run);
+  syncPanel();
+};
+
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+include README.md LICENSE CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md
+include requirements.txt requirements-dev.txt pyproject.toml
+recursive-include src/yunzhi_workbench/webui *
+recursive-include src/yunzhi_workbench/assets *
+recursive-include examples *
+recursive-include docs *
+recursive-include tests *

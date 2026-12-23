@@ -1,0 +1,79 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/) and this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-22
+
+### Added
+- **Quick-start page** (`quick.html/.css/.js`, served at `/`): paste capture content or a single ACCESS_TOKEN → auto-parse token/device fields → generate 2 km → upload to HFUT with one click.
+- Capture parser now accepts full request JSON, cURL command, raw request-header text, or a bare token (`push.parse_capture_text`); new endpoint `POST /api/quick/parse`.
+- HFUT production endpoint restored as the default target/preset (`http://210.45.246.53:8088/m-api/`); app-layer preset `https://sports.aiyyd.com:9011/api/` also kept.
+- Built-in device model choices in the quick page; when only a token is given, a random 64-hex deviceId is generated and the selected model supplies deviceName/versions.
+- Windows novice release: `scripts/build_release.py` builds a PyInstaller onedir exe + trimmed JRE (`runtime/` via jlink) + ZIP; `packaging/` launcher and Chinese usage README; `release.yml` workflow to attach ZIP to a GitHub Release on `v*` tags.
+- Tests for quick-parse (JSON/cURL/headers/token), quick page serving, HFUT presets, capture device-field priority, and privacy invariants.
+
+### Changed
+- `session.DEFAULT_BASE` now points to HFUT (`YZ_BASE` can override); push module's own test target remains loopback.
+- Capture device fields (`deviceName`, `sysVersion`, `deviceId`) now take priority over generated defaults when building push config.
+- `find_java()` prefers bundled `runtime/bin/java` next to the exe (or `_MEIPASS`) before PATH.
+
+### Fixed (CI / cross-platform)
+- All persisted/server-visible timestamps now use fixed Beijing time (UTC+8) helpers (`timeutil.py`) instead of host-local timezone: fixes Tier 1 baseline zero-false-positive test on UTC runners (previously 8h offset).
+- Recompiled `YzCrypto.class` with `--release 17` (was Java 25 bytecode → `UnsupportedClassVersionError` on CI's JDK 17; caused sandbox check HTTP 400).
+- CLI reconfigures redirected stdout/stderr to UTF-8, fixing Windows cp1252 `UnicodeEncodeError` in `--help` tests.
+- CI: Python 3.9 job runs on `ubuntu-22.04` (3.9 not available on ubuntu-26.04/latest); added `PYTHONUTF8=1` env to CI/Release workflows.
+- Added `timeutil.py` and packaged dynamically.
+
+### UI (小白友好)
+- Redesigned quick page into a 3-step wizard: ① 粘贴抓包/单 key → 自动识别并显示 token(脱敏)/机型/设备ID 摘要 + 使用帮助；② 机型选择（抓包有设备信息时自动优先）；③ 目标/不可删除提示 + 勾选确认 + 进度条 + 结果卡片。
+- 输入框自动识别（防抖）、按钮仅在已识别 token 且勾选确认后可用；未识别/缺 token 给出明确中文提示；新增“没有抓包？怎么找 token”折叠指引；单 key 自动随机 deviceId。
+- `/api/quick/parse` 兼容 request.json、cURL、原始请求头、裸 token；更新 README 截图。
+
+### Security / Privacy
+- Removed the author's original device model string and real record ids from `assets/data/real_runs.json` and `route.py` device pool: record ids → `RUN_01..RUN_16`, deviceName → `HONOR(XXX-AN10)`, device id default → 64 zeros.
+- Removed the last real-looking record id from `cleanup.py` usage example (now `<RECORD_ID>`); repository git history rebuilt from a fresh initial commit so old copies are no longer reachable from main/tag.
+- Audit: no real ACCESS_TOKEN / UUID token / personal deviceId in current tree or git history; examples use placeholder tokens; protocol SM2/SM4 keys remain as required protocol constants (not user credentials) and are env-overridable.
+- The validator's heavy scipy/sklearn imports are lazy so the release exe only needs numpy; full validation CLI still uses scipy/sklearn from a normal install.
+- Git history rewritten as a single fresh commit so no old device identifiers remain in earlier commits.
+
+## [1.0.0] - 2026-12-22
+
+### Added
+- Complete GitHub repository form: `src/yunzhi_workbench/` package layout with `core/`, `server/`, `webui/`, `assets/`.
+- Unified CLI `yunzhi-workbench` (`web`, `mock`, `run`, `push`, `adaptive`, `validate`, `cleanup`, `doctor`) and `python -m yunzhi_workbench`.
+- `paths.py` single source of package resources; `assets/` bundles OSM data, real-run baseline and SM2/SM4 Java jars.
+- Repository health files: LICENSE (MIT), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, docs, issue/PR templates, GitHub Actions CI, dependabot, Makefile, MANIFEST.in.
+- Tests: structure/security invariants, HTTP integration, core regressions (real baseline zero FP, Tier1/2 pauses, T4 order, manageList index regression, OSM avoidance, persona diversity, pacing guard), loopback sandbox check/push, CLI smoke.
+- `doctor` environment self-check.
+
+### Changed
+- Migrated from `yunzhi-run-page/deliverable/07-*` layout into an installable package; renamed modules:
+  `yz_route→core.route`, `yz_run→core.session`, `yz_push→core.push`, `yz_osm→core.osm`,
+  `yz_mock_server→core.mock_server`, `yz_adaptive→core.adaptive`, `yz_query→core.query`,
+  `yz_cleanup→core.cleanup`, `validate_payload→core.validator`, `yzweb→server`.
+- Default target base is now the local sandbox `http://127.0.0.1:8766/m-api/` (was a fixed external host).
+- Default device id is a zero placeholder; device model uses a neutral `HONOR(XXX-AN10)`.
+- Frontend `studio.html` production presets no longer prefill real hosts; CLI hints point to the new `yunzhi-workbench` commands.
+
+### Fixed
+- `manageList[*].index` keeps the original checkpoint slot for T3 subsets (6 choose 5) — fixes Tier 1 "index 与点位不匹配" false failures.
+- `server.py` main accepts `argv` so `yunzhi-workbench web --help/--port` works.
+- `_build_cli_command` local variable no longer shadows `route` module.
+- Server handler validates loopback `Host`/`Origin`, rejects non-JSON unknown API paths with JSON 404.
+
+## [0.3.0] - 2026-12-18
+### Changed
+- Workbench project split into frontend single source (`src/web`) and `yzweb` server package; single-port exclusive binding; 19 structural/HTTP tests.
+- Front-end mobile/narrow viewport responsive fixes; Tier 1 failure root cause fixed.
+
+## [0.2.0] - 2026-12-08
+### Changed
+- `studio.html` split into `studio.html` + `studio.css` + `studio.js`; header/legend responsiveness.
+- Production push moved to background job with `GET /api/push/prod/status`; JSON error handling hardened.
+
+## [0.1.0] - 2026-11-22
+### Added
+- Initial local workbench prototype: trajectory synthesis (stadium/OSM), four-tier validator, local SM2/SM4 sandbox server, 1:1 phone detail replica page.

@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible bug in Yunzhi Workbench
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include tokens, personal data or real production addresses.
+        Secret issues should be reported privately via SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands or UI steps; include seed/params when related to generation.
+      placeholder: |
+        1. yunzhi-workbench ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Output of `yunzhi-workbench doctor`, tracebacks or screenshots.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `yunzhi-workbench --version`
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, Java version, Browser

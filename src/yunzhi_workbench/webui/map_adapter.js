@@ -113,30 +113,33 @@
       .yz-lf-pane.active,.yz-amap-pane.active{display:block}
       .yz-pick-active .leaflet-container,.yz-pick-active .amap-container{cursor:crosshair !important}
       .yz-pin-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-        color:#fff;font:700 13px/1 "Noto Sans SC",sans-serif;border:2.5px solid #fff;
-        box-shadow:0 3px 10px rgba(0,0,0,.38);user-select:none}
-      .yz-pin-start{background:#1fa656}
+        color:#fff;font:700 12.5px/1 "Inter","Noto Sans SC",sans-serif;border:2.5px solid #fff;
+        box-shadow:0 4px 12px rgba(0,0,0,.38);user-select:none}
+      .yz-pin-start{background:#10b981}
       .yz-pin-start.editable{cursor:grab}
       .yz-pin-start.editable:active{cursor:grabbing}
-      .yz-pin-end{background:#f24e3e}
-      .yz-pin-via{width:24px;height:24px;font-size:11px;background:#2563eb;border-width:2px}
+      .yz-pin-end{background:#ef4444}
+      .yz-pin-via{width:24px;height:24px;font-size:11px;background:#3b82f6;border-width:2px}
       .yz-pin-via.editable{cursor:pointer}
       .yz-cp-pin{width:16px;height:16px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
-        box-shadow:0 1px 5px rgba(0,0,0,.35)}
-      .yz-cp-pin i{display:block;width:9px;height:9px;border-radius:50%;background:#e94032}
-      .yz-key-mask{position:fixed;inset:0;background:rgba(8,12,18,.72);z-index:9999;display:flex;align-items:center;
-        justify-content:center;backdrop-filter:blur(4px);font-family:"Noto Sans SC",system-ui,sans-serif}
-      .yz-key-dlg{width:380px;max-width:92vw;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:12px;
-        padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-      .yz-key-dlg h3{margin:0 0 8px;font-size:15px}
-      .yz-key-dlg p{margin:0 0 10px;font-size:12px;color:#8b949e;line-height:1.5}
-      .yz-key-dlg label{display:block;font-size:12px;color:#c9d1d9;margin:8px 0 4px}
-      .yz-key-dlg input{width:100%;box-sizing:border-box;background:#0d1117;border:1px solid #30363d;color:#e6edf3;
-        border-radius:7px;padding:7px 9px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace}
-      .yz-key-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-      .yz-key-acts button{padding:7px 12px;border-radius:7px;border:1px solid #30363d;background:#21262d;color:#e6edf3;
-        cursor:pointer;font-size:12px;font-weight:600}
-      .yz-key-acts button.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+        box-shadow:0 2px 6px rgba(0,0,0,.34)}
+      .yz-cp-pin i{display:block;width:9px;height:9px;border-radius:50%;background:#ef4444}
+      .yz-key-mask{position:fixed;inset:0;background:rgba(5,8,14,.68);z-index:9999;display:flex;align-items:center;
+        justify-content:center;padding:16px;backdrop-filter:blur(6px);font-family:var(--font-sans,"Noto Sans SC",system-ui,sans-serif)}
+      .yz-key-dlg{width:410px;max-width:94vw;background:var(--surface,#121926);color:var(--text,#eef2f7);
+        border:1px solid var(--border-strong,rgba(148,163,184,.26));border-radius:var(--radius-lg,16px);
+        padding:20px 22px;box-shadow:var(--shadow-lg,0 24px 64px rgba(0,0,0,.55))}
+      .yz-key-dlg h3{margin:0 0 8px;font-size:16px;font-weight:700}
+      .yz-key-dlg p{margin:0 0 12px;font-size:12.5px;color:var(--muted,#7f90a7);line-height:1.55}
+      .yz-key-dlg label{display:block;font-size:12px;font-weight:500;color:var(--text-secondary,#b9c5d6);margin:10px 0 4px}
+      .yz-key-dlg input{width:100%;box-sizing:border-box;background:var(--surface-inset,#0a0f18);
+        border:1px solid var(--border,rgba(148,163,184,.18));color:var(--text,#eef2f7);
+        border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:var(--font-mono,ui-monospace,Consolas,monospace)}
+      .yz-key-dlg input:focus{outline:none;border-color:var(--accent,#3b82f6);box-shadow:0 0 0 3px var(--accent-soft,rgba(59,130,246,.16))}
+      .yz-key-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+      .yz-key-acts button{padding:7px 13px;border-radius:8px;border:1px solid var(--border,rgba(148,163,184,.22));
+        background:var(--surface-2,#172030);color:var(--text,#eef2f7);cursor:pointer;font-size:12.5px;font-weight:600}
+      .yz-key-acts button.primary{background:var(--accent,#3b82f6);border-color:var(--accent,#3b82f6);color:#fff}
     `;
     document.head.appendChild(st);
   }

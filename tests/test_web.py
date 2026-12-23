@@ -51,12 +51,17 @@ def test_studio_page_served(base_url):
 
 
 @pytest.mark.parametrize('path,ctype_part,min_len', [
-    ('/quick.html', 'text/html', 2000),
-    ('/quick.css', 'text/css', 1000),
+    ('/theme.css', 'text/css', 6000),
+    ('/shared.js', 'javascript', 4000),
+    ('/quick.html', 'text/html', 4000),
+    ('/quick.css', 'text/css', 4000),
     ('/quick.js', 'javascript', 4000),
-    ('/studio.html', 'text/html', 20000),
+    ('/studio.html', 'text/html', 15000),
     ('/studio.css', 'text/css', 8000),
-    ('/studio.js', 'javascript', 80000),
+    ('/studio_fallback.js', 'javascript', 6000),
+    ('/studio_canvas.js', 'javascript', 6000),
+    ('/studio_api.js', 'javascript', 1000),
+    ('/studio.js', 'javascript', 10000),
     ('/index.html', 'text/html', 70000),
     ('/map_adapter.js', 'javascript', 30000),
     ('/mapdata.js', 'javascript', 30000),

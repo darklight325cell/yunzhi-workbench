@@ -35,7 +35,10 @@ def check_python():
 
 def check_js():
     node = shutil.which('node')
-    files = [PKG / 'webui' / n for n in ('quick.js', 'studio.js', 'map_adapter.js', 'mapdata.js', 'presets.js')]
+    files = [PKG / 'webui' / n for n in (
+        'shared.js', 'quick.js', 'studio_fallback.js', 'studio_canvas.js',
+        'studio_api.js', 'studio.js', 'map_adapter.js', 'mapdata.js', 'presets.js',
+    )]
     if not node:
         print('[skip] node not found; JS syntax check skipped')
         return
@@ -48,7 +51,7 @@ def check_js():
 
 def check_quick_page_and_privacy():
     webui = PKG / 'webui'
-    for name in ('quick.html', 'quick.css', 'quick.js'):
+    for name in ('theme.css', 'shared.js', 'quick.html', 'quick.css', 'quick.js'):
         if not (webui / name).is_file():
             _fail('missing quick-start asset: ' + name)
     html = (webui / 'studio.html').read_text(encoding='utf-8')

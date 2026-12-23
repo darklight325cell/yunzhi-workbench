@@ -3,88 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>云运动 · 一键上传（HFUT）</title>
+<title>云运动工作台 · 一键上传（HFUT）</title>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="quick.css">
 </head>
 <body>
-<div class="bg-glow" aria-hidden="true"></div>
-<main class="wrap">
-  <header class="hero">
-    <div class="logo" aria-hidden="true">🏃</div>
-    <div>
-      <h1>云运动一键上传</h1>
-      <p class="sub">不用懂参数。粘贴抓包内容，或只填一个 token，三步点完就能上传。</p>
+<div class="app-bg-glow" aria-hidden="true"></div>
+
+<header class="app-topbar">
+  <a class="brand-group" href="/">
+    <span class="brand-mark" aria-hidden="true">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M13 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6 21l3-6 3 2 2-5 4 2M9 11l3-3 3 1"/></svg>
+    </span>
+    <span class="brand-text">
+      <span class="brand-name">云运动工作台</span>
+      <span class="brand-sub">Yunzhi Workbench · v1.1</span>
+    </span>
+  </a>
+
+  <nav class="app-nav" aria-label="主导航">
+    <a class="nav-link active" href="/">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+      <span>一键上传</span>
+    </a>
+    <a class="nav-link" href="/studio.html">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16M18 10v4"/></svg>
+      <span>高级工作台</span>
+    </a>
+  </nav>
+
+  <span class="topbar-spacer"></span>
+
+  <div class="topbar-actions">
+    <span id="serverPill" class="status-pill is-info">
+      <span class="status-dot"></span>
+      <span>正在连接本机服务…</span>
+    </span>
+    <button type="button" id="themeBtn" class="btn btn-icon" title="切换主题" aria-label="切换主题"></button>
+  </div>
+</header>
+
+<main class="quick-shell">
+  <section class="quick-hero">
+    <div class="hero-copy">
+      <h1>三步一键上传</h1>
+      <p class="hero-sub">粘贴抓包内容或单个 token，自动识别设备信息并按实时节奏上传至校园服务端。全程仅在本机 <code>127.0.0.1</code> 处理。</p>
     </div>
-  </header>
 
-  <section class="steps">
-    <article class="card step" id="step1">
-      <div class="step-head"><span class="num">1</span><h2>粘贴抓包内容 <small>（推荐）</small></h2></div>
-      <p class="tip">从抓包工具复制任意一个 <code>/m-api/</code> 请求的完整内容即可（<b>request.json / cURL / 请求头</b> 都支持）。如果手头只有一个 <b>ACCESS_TOKEN</b>，也可以直接粘进来。</p>
-      <textarea id="capIn" spellcheck="false" aria-label="抓包内容或 ACCESS_TOKEN" placeholder='在这里粘贴抓包内容或 ACCESS_TOKEN…
-例 1（完整抓包）: {"headers":{"token":"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx","deviceId":"...","deviceName":"Xiaomi(2211133C)","version":"3.6.8","sysVersion":"14"}}
-例 2（只有 token）: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'></textarea>
-      <div class="input-tools">
-        <details class="help">
-          <summary>没有抓包？点这里看怎么找 token</summary>
-          <ol>
-            <li>在手机上用抓包工具（如 HttpCanary / Reqable）打开云运动 App 并刷新首页。</li>
-            <li>找到任意一个地址里带 <code>/m-api/</code> 的请求，点开查看请求头。</li>
-            <li>复制整个请求头或 cURL 粘贴到上面；也可以只复制其中 <code>token:</code> 后面那一串。</li>
-            <li>抓包里的设备信息会一起带上；没有抓包时，第 2 步选的机型会自动补齐。</li>
-          </ol>
-        </details>
-        <button type="button" class="ghost" id="clearBtn">清空重填</button>
-      </div>
-      <div id="parseBox" class="parse-box idle">粘贴后会自动识别，不需要选择格式。</div>
-    </article>
-
-    <article class="card step" id="step2">
-      <div class="step-head"><span class="num">2</span><h2>手机型号</h2></div>
-      <p class="tip">抓包里带了设备信息时会优先用抓包的；抓包里没有机型/设备号时，才用这里选的型号（并随机生成设备 ID）。</p>
-      <select id="modelSel">
-        <option value="">自动（没有抓包设备信息时：HONOR(XXX-AN10)）</option>
-        <option value="HONOR(XXX-AN10)">HONOR(XXX-AN10) · Android 17</option>
-        <option value="Xiaomi(2211133C)">Xiaomi(2211133C) · Android 14</option>
-        <option value="HUAWEI(ALN-AL00)">HUAWEI(ALN-AL00) · Android 12</option>
-        <option value="OPPO(PGEM10)">OPPO(PGEM10) · Android 14</option>
-        <option value="vivo(V2324A)">vivo(V2324A) · Android 14</option>
-        <option value="Redmi(23117RK66C)">Redmi(23117RK66C) · Android 14</option>
-      </select>
-      <div id="deviceHint" class="device-hint">当前：抓包有设备信息就用抓包的；没有则使用 HONOR(XXX-AN10) + 随机设备 ID。</div>
-    </article>
-
-    <article class="card step" id="step3">
-      <div class="step-head"><span class="num">3</span><h2>确认并开始</h2></div>
-      <div class="target-row">
-        <span class="target-label">上传目标</span>
-        <code id="targetBase">http://210.45.246.53:8088/m-api/</code>
-      </div>
-      <ul class="summary">
-        <li>将生成一条 <b>2.00 公里</b>、T3 随机打卡的跑步记录</li>
-        <li>实时上传，约需 <b>12 分钟</b>，请保持本页面打开</li>
-        <li>记录会新增到学校服务器，<b>无法删除</b></li>
-      </ul>
-      <label class="confirm-line">
-        <input type="checkbox" id="confirmChk">
-        <span>我确认：向 HFUT 生产服务器新增一条不可删除的跑步记录</span>
-      </label>
-      <button id="goBtn" class="primary" disabled>🚀 开始一键上传</button>
-      <div id="hintBox" class="hint-box">请先完成第 1 步并勾选确认。</div>
-
-      <div id="progressWrap" class="progress-wrap" hidden>
-        <div class="progress-head"><span id="progressLabel">准备中…</span><span id="progressPct">0%</span></div>
-        <div class="bar"><div class="bar-fill" id="progressFill"></div></div>
-      </div>
-      <div id="logBox" class="log" aria-live="polite"></div>
-    </article>
+    <ol class="stepper" id="stepper" aria-label="上传步骤进度">
+      <li class="stepper-item active" data-step="1">
+        <span class="stepper-dot">1</span>
+        <span class="stepper-label">识别凭据</span>
+      </li>
+      <li class="stepper-line" aria-hidden="true"></li>
+      <li class="stepper-item" data-step="2">
+        <span class="stepper-dot">2</span>
+        <span class="stepper-label">手机型号</span>
+      </li>
+      <li class="stepper-line" aria-hidden="true"></li>
+      <li class="stepper-item" data-step="3">
+        <span class="stepper-dot">3</span>
+        <span class="stepper-label">确认上传</span>
+      </li>
+    </ol>
   </section>
 
-  <footer>
-    <a href="/studio.html">→ 高级工作台（本地沙箱 / 更多参数 / 波形体检）</a>
-    <span>处理只在本机 127.0.0.1 运行，上传只在你点击上面的按钮后发起。</span>
+  <div class="quick-grid">
+    <!-- 左列：第 1、2 步 -->
+    <div class="quick-col-main">
+      <article class="card step-card" id="step1">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <div class="step-head-text">
+            <h2>粘贴抓包内容 <span class="badge info">推荐</span></h2>
+            <p class="step-desc">支持完整抓包或单一 token，自动识别格式，无需手动切换。</p>
+          </div>
+        </div>
+
+        <div class="format-pills" aria-hidden="true">
+          <span class="fmt-pill">request.json</span>
+          <span class="fmt-pill">cURL 命令</span>
+          <span class="fmt-pill">HTTP 请求头</span>
+          <span class="fmt-pill">单 ACCESS_TOKEN</span>
+        </div>
+
+        <div class="dropzone" id="capDropzone">
+          <textarea id="capIn" spellcheck="false" aria-label="抓包内容或 ACCESS_TOKEN" placeholder='在此粘贴抓包内容或 ACCESS_TOKEN，也可直接拖入 .json / .txt 文件…
+
+例 1（完整抓包）: {"headers":{"token":"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx","deviceId":"...","deviceName":"Xiaomi(2211133C)","version":"3.6.8","sysVersion":"14"}}
+例 2（只有 token）: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'></textarea>
+          <div class="drop-overlay" aria-hidden="true">松开以导入文件内容</div>
+        </div>
+
+        <div class="input-bar">
+          <div class="input-actions">
+            <button type="button" class="btn btn-sm" id="pasteBtn">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/></svg>
+              <span>粘贴剪贴板</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="fileBtn">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span>导入文件</span>
+            </button>
+            <input type="file" id="fileIn" accept=".json,.txt,.curl,.http,text/plain,application/json" hidden>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearBtn">清空重填</button>
+        </div>
+
+        <div id="parseBox" class="parse-box idle" role="status" aria-live="polite">
+          等待粘贴内容，输入后会自动解析 token 与设备指纹。
+        </div>
+
+        <details class="help-box">
+          <summary>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3m0 4h.01"/></svg>
+            <span>没有抓包？查看如何获取 token</span>
+          </summary>
+          <ol>
+            <li>在手机上用抓包工具（如 HttpCanary / Reqable）打开云运动 App 并刷新首页。</li>
+            <li>找到任意包含 <code>/m-api/</code> 的请求，打开查看其请求头。</li>
+            <li>复制完整请求头或 cURL 粘贴到上方；也可以仅复制 <code>token:</code> 后的字符串。</li>
+            <li>抓包中的设备信息会优先保留；若未包含机型，将使用第 2 步所选型号自动补齐。</li>
+          </ol>
+        </details>
+      </article>
+
+      <article class="card step-card" id="step2">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <div class="step-head-text">
+            <h2>手机型号</h2>
+            <p class="step-desc">当抓包未携带机型或设备号时，将使用下方选中的型号并随机生成 64 位设备 ID。</p>
+          </div>
+        </div>
+
+        <div class="model-grid" id="modelGrid" role="radiogroup" aria-label="选择默认手机型号"></div>
+
+        <div class="model-select-row">
+          <label for="modelSel" class="model-sel-label">下拉快速切换</label>
+          <select id="modelSel">
+            <option value="">自动（无抓包机型时：HONOR(XXX-AN10)）</option>
+            <option value="HONOR(XXX-AN10)">HONOR(XXX-AN10) · Android 17</option>
+            <option value="Xiaomi(2211133C)">Xiaomi(2211133C) · Android 14</option>
+            <option value="HUAWEI(ALN-AL00)">HUAWEI(ALN-AL00) · Android 12</option>
+            <option value="OPPO(PGEM10)">OPPO(PGEM10) · Android 14</option>
+            <option value="vivo(V2324A)">vivo(V2324A) · Android 14</option>
+            <option value="Redmi(23117RK66C)">Redmi(23117RK66C) · Android 14</option>
+          </select>
+        </div>
+
+        <div id="deviceHint" class="device-hint">
+          当前策略：优先使用抓包设备信息；缺失时回退 HONOR(XXX-AN10) + 随机设备 ID。
+        </div>
+      </article>
+    </div>
+
+    <!-- 右列：第 3 步（桌面端粘性卡片） -->
+    <aside class="quick-col-side">
+      <article class="card step-card sticky-card" id="step3">
+        <div class="step-head">
+          <span class="step-num">3</span>
+          <div class="step-head-text">
+            <h2>确认并开始上传</h2>
+            <p class="step-desc">实时节奏伴随推送，记录写入后不可删除。</p>
+          </div>
+        </div>
+
+        <div class="target-box">
+          <span class="target-label">上传目标</span>
+          <code id="targetBase">http://210.45.246.53:8088/m-api/</code>
+        </div>
+
+        <div class="mission-stats">
+          <div class="m-stat">
+            <b class="tnum">2.00 km</b>
+            <span>目标里程</span>
+          </div>
+          <div class="m-stat">
+            <b class="tnum">T3 · 5点</b>
+            <span>随机打卡</span>
+          </div>
+          <div class="m-stat">
+            <b class="tnum">~12 min</b>
+            <span>实时节奏</span>
+          </div>
+        </div>
+
+        <div class="warn-callout">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+          <div>上传期间请保持本页面打开；记录提交至学校服务端后<strong>无法删除或回滚</strong>。</div>
+        </div>
+
+        <label class="confirm-line" for="confirmChk">
+          <input type="checkbox" id="confirmChk">
+          <span>我确认：向 HFUT 生产服务器新增一条不可删除的跑步记录</span>
+        </label>
+
+        <button type="button" id="goBtn" class="btn btn-primary btn-lg btn-block" disabled>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+          <span id="goBtnLabel">开始一键上传</span>
+        </button>
+
+        <div id="hintBox" class="hint-box">请先完成第 1 步并勾选确认。</div>
+
+        <div id="progressWrap" class="progress-wrap" hidden>
+          <div class="progress-head">
+            <span id="progressLabel">准备中…</span>
+            <span id="progressPct" class="tnum">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-meta tnum" id="progressMeta">预计总时长约 12 分钟</div>
+        </div>
+
+        <div id="logBox" class="log-box" aria-live="polite"></div>
+      </article>
+    </aside>
+  </div>
+
+  <footer class="quick-footer">
+    <a href="/studio.html" class="footer-link">
+      <span>需要更多参数、本地沙箱演练或四级体检？打开高级工作台</span>
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </a>
+    <p>所有解析与生成仅在本机 127.0.0.1 执行；仅在你点击「开始一键上传」后才会向目标服务端发起请求。</p>
   </footer>
 </main>
+
+<script src="shared.js"></script>
 <script src="quick.js"></script>
 </body>
 </html>

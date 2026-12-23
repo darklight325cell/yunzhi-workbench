@@ -1639,6 +1639,7 @@ if (qs.has('probe')) {
 let seed = qs.has('seed') ? (parseInt(qs.get('seed'), 10) >>> 0) : (Math.random() * 0xffffffff) >>> 0;
 let run = buildRun(seed, CFG);
 
+let wasHiddenViewport = false;
 function applyStudioTransfer(payload, forceFit) {
   if (!payload || typeof payload !== 'object') return;
   activeExternal = payload;
@@ -1797,7 +1798,6 @@ addEventListener('keydown', e => {
 });
 
 /* ---------------- 等比缩放适配窗口 ---------------- */
-let wasHiddenViewport = false;
 function fit() {
   if (innerWidth < 20 || innerHeight < 20) {
     wasHiddenViewport = true;

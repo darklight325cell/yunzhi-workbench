@@ -44,11 +44,16 @@ MAX_OSM_CACHE = 8
 MAX_BODY_BYTES = 5 * 1024 * 1024
 
 ALLOWED_STATIC_FILES = frozenset({
+    '/theme.css',
+    '/shared.js',
     '/quick.html',
     '/quick.css',
     '/quick.js',
     '/studio.html',
     '/studio.css',
+    '/studio_fallback.js',
+    '/studio_canvas.js',
+    '/studio_api.js',
     '/studio.js',
     '/index.html',
     '/map_adapter.js',

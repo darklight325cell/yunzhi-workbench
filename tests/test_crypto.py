@@ -14,9 +14,25 @@ from yunzhi_workbench.core import crypto, mock_server, session
 from yunzhi_workbench.paths import JARS_DIR
 
 
+def _java_major_version(exe: str) -> int:
+    try:
+        out = subprocess.run([exe, '-version'], capture_output=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return 0
+    text = (out.stderr or out.stdout or b'').decode('utf-8', 'replace')
+    import re
+    m = re.search(r'version\s+"(\d+)(?:\.(\d+))?', text)
+    if not m:
+        return 0
+    major = int(m.group(1))
+    if major == 1 and m.group(2):
+        return int(m.group(2))
+    return major
+
+
 def _has_java_and_jars() -> bool:
     exe = session.JAVA
-    java_ok = bool(shutil.which(exe) or Path(exe).is_file())
+    java_ok = bool(shutil.which(exe) or Path(exe).is_file()) and _java_major_version(exe) >= 17
     jars_ok = (JARS_DIR / 'hutool-all-5.8.16.jar').is_file() and (JARS_DIR / 'bcprov-jdk18on-1.78.jar').is_file()
     return java_ok and jars_ok
 

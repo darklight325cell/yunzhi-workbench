@@ -189,6 +189,7 @@ CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)，会在 Pytho
 
 ## 文档
 
+- [Android 原生客户端（免 Root 抓包 / 原生国密）](android/README.md)
 - [架构与数据流](docs/architecture.md)
 - [使用指南（CLI / API / 参数）](docs/usage.md)
 - [开发与贡献](docs/development.md)

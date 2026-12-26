@@ -139,11 +139,22 @@ def test_parse_capture_text_supports_json_curl_headers_and_token():
 
 def test_push_java_encrypt_handles_large_payload_via_stdin():
     import json
+    import re
     import shutil
+    import subprocess
     from pathlib import Path
     from yunzhi_workbench.core import push, session
     if not (shutil.which(session.JAVA) or Path(session.JAVA).is_file()):
         pytest.skip('Java not installed (optional legacy fallback)')
+    try:
+        ver_proc = subprocess.run([session.JAVA, '-version'], capture_output=True, timeout=15)
+        ver_txt = (ver_proc.stderr or ver_proc.stdout or b'').decode('utf-8', 'replace')
+    except (OSError, subprocess.SubprocessError):
+        pytest.skip('Java check failed')
+    m = re.search(r'version\s+"(\d+)(?:\.(\d+))?', ver_txt)
+    major = int(m.group(2)) if (m and int(m.group(1)) == 1 and m.group(2)) else (int(m.group(1)) if m else 0)
+    if major < 17:
+        pytest.skip('Java 17+ required for legacy YzCrypto.class (found %s)' % major)
     payload = json.dumps({'pad': 'x' * 40000})
     out = push._java_encrypt(payload, True, session.SANDBOX_PUBLIC_KEY, session.PRIVATE_KEY)
     assert isinstance(out.get('CONTENT'), str) and len(out['CONTENT']) > 0

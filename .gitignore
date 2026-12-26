@@ -27,3 +27,28 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+**/local.properties
+*.keystore
+*.jks
+*.p12
+*.pfx
+keystore.properties
+signing.properties
+**/google-services.json
+*.apk
+*.aab
+
+# Secrets & local captures
+.env
+.env.*
+push_config*.json
+*[Cc][Aa][Pp][Tt][Uu][Rr][Ee]*.json
+*[Cc][Aa][Pp][Tt][Uu][Rr][Ee]*.har
+*[Cc][Aa][Pp][Tt][Uu][Rr][Ee]*.txt
+*[Cc][Aa][Pp][Tt][Uu][Rr][Ee]*.curl
+!examples/*.example.json

@@ -1218,9 +1218,9 @@
     renderStartChips();
     $('fDist').value = $('fDistN').value = 2000;
     $('fPace').value = $('fPaceN').value = 6.20;
-    $('fCad').value = $('fCadN').value = 155;
-    $('fPaceJit').value = 0; $('fCadJit').value = 0.06; updateJitLabel();
-    $('fPause').value = $('fPauseN').value = 0.35;
+    $('fCad').value = $('fCadN').value = 150;
+    $('fPaceJit').value = 0.08; $('fCadJit').value = 0.06; updateJitLabel();
+    $('fPause').value = $('fPauseN').value = 0.42;
     $('fDevProf').value = 'honor_kirin';
     $('fStrictGrass').checked = false;
     $('fSeed').value = '20261126';

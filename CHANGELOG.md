@@ -5,6 +5,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+### Added
+- Native Kotlin + Jetpack Compose Android client (`android/`): HFUT 400m standard stadium v4 trajectory engine (`StadiumRouteEngine`), BouncyCastle SM2/SM4 crypto (`YunzhiCrypto`), rootless Layer 3/4 TUN TCP split-tunnel HTTP capture (`CaptureVpnService` / `TunTcpCaptureForwarder`), Foreground Service upload (`RunUploadService`), Android Keystore AES-256-GCM storage (`CredentialStore`), and 4-step WYSIWYG UI + Track Studio (`WorkbenchViewModel`, `QuickUploadScreen`, `TrackStudioScreen`, `StadiumTrackCanvas`, `SettingsScreen`).
+- Per-run deterministic pace/run-time (`±8%`) and cadence (`±6%`) natural variation across both Android and WebUI, decoupled from checkpoint sampling via dedicated `jitterRng`, plus automatic seed rotation after each qualified upload (persisted via `lastRerolledRecordId` with confirmation reset).
+- Android CI workflow (`.github/workflows/android-ci.yml`) and APK build job in `.github/workflows/release.yml`.
+
+### Changed
+- Aligned Android & WebUI/server default parameters (`pace_jitter = 0.08`, `cadence = 150`, `cadence_jitter = 0.06`, `pause_prob = 0.42`) and Python `route.py` v4 noise profiles (`honor_kirin`, `xiaomi_snapdragon`, `huawei_harmony`, `bbk_dimensity`).
+- Hardened `.github/workflows/release.yml`: Windows, Linux, and Android builds are required while `macos-latest` runs with `continue-on-error: true` so hosted macOS arm64 runner capacity outages never block releasing other platforms.
+- Extended `scripts/check.py` full-repo privacy/secret gate (covering `android/`, `src/`, `docs/`, `examples/`, `tests/`, `scripts/`, `packaging/`, `.github/`) and broadened `.gitignore` rules for keystores, nested `local.properties`, `push_config*.json`, APKs/AABs, `.env*`, and capture dumps.
+
+### Fixed
+- **Protocol & Crypto (4-way audit)**: unwrapped JSON-quoted SM4 Base64 responses (`Illegal base64 character 22` / `0x22`), replaced unsafe Gson casts with null-safe accessors, enforced strict batch business codes (`in {"1","200"}`), disabled `OkHttp` silent retries/3xx redirects, added read-only `run/getHomeRunInfo` pre-flight check, 06:00–22:00 window guard, server clock-skew compensation, native `Double.toString()` coordinates, and IEEE-754 float32 mileage serialization.
+- **Physics & Scoring (4-way audit)**: fixed dual-clock causality inversion (`wall_span >= duration + pause`), outer-lane curvature scaling (`1 + κ·lat`), pause collision halving and `dtEff`, `T1` empty `manageOrder`, segment-distance checkpoint detection with grazing ambiguity retry, and non-tautological Tier 1/2 diagnostics.
+- **VPN & Service Stability (4-way audit)**: fixed `TunTcpCaptureForwarder` socket FD leak, bounded thread/session/queue pools, decoupled lock ordering to avoid ANR, handled Android 15 `Service.onTimeout()`, wired immediate OkHttp `Call.cancel()` before `run/isStandard` and `run/finish`, added Keystore self-healing and dynamic WakeLock sizing (`pace * (1 + paceJitter)` + pause buffer).
+- **CI**: fixed Python 3.9 Java-17 skip guards in `tests/test_crypto.py` and `tests/test_core.py`, and accepted Android SDK licenses automatically in CI/Release workflows.
+
+### Security / Privacy
+- Anonymized `src/yunzhi_workbench/assets/data/real_runs.json` (kept 13 valid records shuffled as `RUN_01..RUN_13`, shifted all timestamps into synthetic 2024-03..2024-05 dates preserving internal `dt_ts`/`wall_span`, unified `school="STADIUM_400M"`, `deviceName="HONOR(XXX-AN10)"`, `sysEdition="Android_15"`, `appEdition="3.6.8"`, `remake="0|{}"`) and rewrote repository history (`main`, `v1.1.0`, `v1.2.0`) so prior un-anonymized copies are no longer reachable.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added

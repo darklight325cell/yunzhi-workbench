@@ -117,11 +117,11 @@
 
     var targetM = Math.max(400, Math.fround(+params.distance_m || 2000));
     var dt = Math.max(1, Math.min(3, +params.sample_seconds || 2));
-    var paceJit = Math.max(0, Math.min(0.30, +(params.pace_jitter == null ? 0 : params.pace_jitter)));
+    var paceJit = Math.max(0, Math.min(0.25, +(params.pace_jitter == null ? 0.08 : params.pace_jitter)));
     var cadJit = Math.max(0, Math.min(0.25, +(params.cadence_jitter == null ? 0.06 : params.cadence_jitter)));
     var paceReq = Math.max(4.3, Math.min(8.9, +params.pace || 6.2));
     var paceBase = Math.max(4.3, Math.min(8.9, paceJit ? paceReq * (1 + (rng() * 2 - 1) * paceJit) : paceReq));
-    var cadBase = Math.max(115, Math.min(195, +params.cadence || 155));
+    var cadBase = Math.max(115, Math.min(195, +params.cadence || 150));
     var timeMode = params.time_mode || 'finish_now';
     var nowEp = Math.floor(Date.now() / 1000);
     var stEp = nowEp;

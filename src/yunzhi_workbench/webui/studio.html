@@ -40,7 +40,7 @@
     <div class="kpi-item"><b id="kDist" class="tnum">2.00 km</b><span>里程 (f32)</span></div>
     <div class="kpi-item"><b id="kPace" class="tnum">6.20'</b><span>配速</span></div>
     <div class="kpi-item"><b id="kDur" class="tnum">00:12:24</b><span>用时</span></div>
-    <div class="kpi-item"><b id="kCad" class="tnum">155.0 spm</b><span>步频</span></div>
+    <div class="kpi-item"><b id="kCad" class="tnum">150.0 spm</b><span>步频</span></div>
     <div class="kpi-item"><b id="kPause" class="tnum">0s</b><span>暂停</span></div>
     <div class="kpi-item"><b id="kSeed" class="tnum">seed —</b><span>种子</span></div>
   </div>
@@ -181,18 +181,18 @@
         <div class="ctrl">
           <div class="ctrl-head">
             <label for="fCad">基准步频</label>
-            <span class="ctrl-val"><input class="num-sm tnum" id="fCadN" type="number" min="115" max="195" step="1" value="155"><small>spm</small></span>
+            <span class="ctrl-val"><input class="num-sm tnum" id="fCadN" type="number" min="115" max="195" step="1" value="150"><small>spm</small></span>
           </div>
-          <input id="fCad" type="range" min="115" max="195" step="1" value="155">
+          <input id="fCad" type="range" min="115" max="195" step="1" value="150">
         </div>
 
         <div class="ctrl">
           <div class="ctrl-head">
             <span>配速浮动 / 步频波动</span>
-            <span class="ctrl-val mono tnum" id="jitDisp">0% / 6%</span>
+            <span class="ctrl-val mono tnum" id="jitDisp">8% / 6%</span>
           </div>
           <div class="ctrl-grid-2">
-            <input id="fPaceJit" type="range" min="0" max="0.2" step="0.01" value="0" title="配速随机浮动" aria-label="配速浮动">
+            <input id="fPaceJit" type="range" min="0" max="0.2" step="0.01" value="0.08" title="配速随机浮动" aria-label="配速浮动">
             <input id="fCadJit" type="range" min="0" max="0.15" step="0.01" value="0.06" title="步频扰动" aria-label="步频波动">
           </div>
         </div>
@@ -200,9 +200,9 @@
         <div class="ctrl">
           <div class="ctrl-head">
             <label for="fPause">中途暂停概率</label>
-            <span class="ctrl-val"><input class="num-sm tnum" id="fPauseN" type="number" min="0" max="1" step="0.05" value="0.35"></span>
+            <span class="ctrl-val"><input class="num-sm tnum" id="fPauseN" type="number" min="0" max="1" step="0.05" value="0.42"></span>
           </div>
-          <input id="fPause" type="range" min="0" max="1" step="0.05" value="0.35">
+          <input id="fPause" type="range" min="0" max="1" step="0.05" value="0.42">
         </div>
 
         <div class="ctrl">

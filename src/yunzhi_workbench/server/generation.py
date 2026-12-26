@@ -88,10 +88,10 @@ def handle_generate(params):
     distance_m = max(400.0, min(15000.0, float(params.get('distance_m', 2000.0))))
     length_jitter = max(0.0, min(0.35, float(params.get('length_jitter', 0.0))))
     pace = max(4.3, min(8.9, float(params.get('pace', 6.2))))
-    pace_jitter = max(0.0, min(0.30, float(params.get('pace_jitter', 0.0))))
-    cadence = max(100.0, min(210.0, float(params.get('cadence', 155.0))))
+    pace_jitter = max(0.0, min(0.25, float(params.get('pace_jitter', 0.08))))
+    cadence = max(100.0, min(210.0, float(params.get('cadence', 150.0))))
     cadence_jitter = max(0.0, min(0.25, float(params.get('cadence_jitter', 0.06))))
-    pause_prob = max(0.0, min(1.0, float(params.get('pause_prob', 0.35))))
+    pause_prob = max(0.0, min(1.0, float(params.get('pause_prob', 0.42))))
     sample_seconds = int(params.get('sample_seconds', 2))
     if sample_seconds not in (1, 2, 3):
         sample_seconds = 2

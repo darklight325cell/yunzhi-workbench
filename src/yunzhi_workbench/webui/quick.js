@@ -13,6 +13,7 @@
   var busy = false;
   var progressTimer = null;
   var jobStartMs = 0;
+  var capturePollTimer = null;
 
   U.initThemeToggle($('themeBtn'));
 
@@ -506,8 +507,115 @@
     }
   });
 
+  /* ---------- LAN Auto-Capture Proxy ---------- */
+  function stopCapturePolling() {
+    if (capturePollTimer) {
+      clearInterval(capturePollTimer);
+      capturePollTimer = null;
+    }
+  }
+
+  function renderCaptureStatus(st) {
+    var box = $('autoCapBox');
+    var activeBox = $('autoCapActive');
+    var startBtn = $('autoCapStartBtn');
+    var hint = $('autoCapHint');
+    if (!box || !activeBox) return;
+
+    var isRunning = !!(st && st.active);
+    box.classList.toggle('is-running', isRunning);
+    activeBox.hidden = !isRunning;
+    startBtn.hidden = isRunning;
+
+    if (isRunning) {
+      var ipSel = $('autoCapIpSel');
+      var ips = (st.lan_ips && st.lan_ips.length) ? st.lan_ips : [st.primary_ip || '127.0.0.1'];
+      var curVal = ipSel.value;
+      ipSel.innerHTML = '';
+      for (var i = 0; i < ips.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = ips[i];
+        opt.textContent = ips[i];
+        ipSel.appendChild(opt);
+      }
+      if (curVal && ips.indexOf(curVal) >= 0) ipSel.value = curVal;
+      $('autoCapPort').textContent = String(st.port || 8888);
+      $('autoCapMeta').textContent =
+        '监听中 · 剩余 ' + (st.remaining_s || 0) + 's · 已经过 ' + (st.requests_seen || 0) + ' 个请求';
+      hint.textContent = '代理已开启：请在手机 Wi-Fi 中配置下方 IP 与端口，然后打开云运动 App 刷新首页。';
+    } else if (st && st.captured && st.captured.has_token) {
+      hint.textContent = '已自动抓到云运动凭据并关闭代理！请记得将手机 Wi-Fi 代理改回「无」。';
+    } else {
+      hint.innerHTML = '手机与电脑连同一 Wi-Fi，临时走本机 HTTP 代理刷新一下云运动 App，自动提取 HFUT <code>/m-api/</code> 凭据并立刻关闭代理（HTTPS 流量原样透传）。';
+    }
+  }
+
+  async function pollCaptureStatus() {
+    try {
+      var st = await U.getJson('/api/capture/status', '自动抓包状态');
+      if (!st.ok) return;
+      renderCaptureStatus(st);
+      if (st.captured && st.captured.has_token) {
+        stopCapturePolling();
+        var capObj = st.captured.capture_json || { headers: { token: st.captured.token }, url: st.captured.capture_url || '' };
+        $('capIn').value = JSON.stringify(capObj, null, 2);
+        await U.postJson('/api/capture/clear', {}, '清理抓包缓存').catch(function () {});
+        await doParse($('capIn').value.trim());
+        U.toast('已自动抓到凭据并关闭代理，请将手机代理改回「无」', 'ok', 5000);
+      } else if (!st.active) {
+        stopCapturePolling();
+        U.toast('自动抓包已停止', 'info', 2200);
+      }
+    } catch (e) {
+      stopCapturePolling();
+    }
+  }
+
+  $('autoCapStartBtn').addEventListener('click', async function () {
+    var btn = $('autoCapStartBtn');
+    btn.disabled = true;
+    try {
+      var st = await U.postJson('/api/capture/start', { port: 8888, timeout_s: 180 }, '开启自动抓包');
+      if (!st.ok) throw new Error(st.error || '无法启动自动抓包代理');
+      renderCaptureStatus(st);
+      stopCapturePolling();
+      capturePollTimer = setInterval(pollCaptureStatus, 1200);
+      U.toast('已开启局域网代理 ' + (st.primary_ip || '127.0.0.1') + ':' + st.port, 'ok', 3000);
+    } catch (err) {
+      U.toast(err.message || '启动自动抓包失败', 'err', 3500);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('autoCapStopBtn').addEventListener('click', async function () {
+    stopCapturePolling();
+    try {
+      var st = await U.postJson('/api/capture/stop', {}, '停止自动抓包');
+      renderCaptureStatus(st);
+      U.toast('已关闭自动抓包代理', 'info', 2000);
+    } catch (err) {
+      U.toast(err.message || '停止失败', 'err');
+    }
+  });
+
+  $('copyCapHostBtn').addEventListener('click', async function () {
+    var ok = await U.copyToClipboard($('autoCapIpSel').value || '');
+    U.toast(ok ? '已复制代理 IP' : '复制失败', ok ? 'ok' : 'warn', 1600);
+  });
+  $('copyCapPortBtn').addEventListener('click', async function () {
+    var ok = await U.copyToClipboard($('autoCapPort').textContent || '');
+    U.toast(ok ? '已复制代理端口' : '复制失败', ok ? 'ok' : 'warn', 1600);
+  });
+
   // Init
   renderModelGrid();
   updateDeviceHint();
   updateButton();
+  U.getJson('/api/capture/status', '自动抓包状态').then(function (st) {
+    if (st && st.ok && st.active) {
+      renderCaptureStatus(st);
+      capturePollTimer = setInterval(pollCaptureStatus, 1200);
+    }
+  }).catch(function () {});
 })();

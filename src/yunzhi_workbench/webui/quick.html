@@ -17,7 +17,7 @@
     </span>
     <span class="brand-text">
       <span class="brand-name">云运动工作台</span>
-      <span class="brand-sub">Yunzhi Workbench · v1.1</span>
+      <span class="brand-sub">Yunzhi Workbench · v1.2</span>
     </span>
   </a>
 
@@ -86,6 +86,50 @@
           <span class="fmt-pill">HTTP 请求头</span>
           <span class="fmt-pill">单 ACCESS_TOKEN</span>
         </div>
+
+        <section class="autocap-card" id="autoCapBox" aria-label="局域网自动抓包">
+          <div class="autocap-head">
+            <div class="autocap-title-wrap">
+              <span class="autocap-title">局域网一键自动抓包</span>
+              <span class="badge ok">免 Root · 免证书</span>
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" id="autoCapStartBtn">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+              <span>开启自动抓包</span>
+            </button>
+          </div>
+          <p class="autocap-sub" id="autoCapHint">手机与电脑连同一 Wi-Fi，临时走本机 HTTP 代理刷新一下云运动 App，自动提取 HFUT <code>/m-api/</code> 凭据并立刻关闭代理（HTTPS 流量原样透传）。</p>
+
+          <div class="autocap-active" id="autoCapActive" hidden>
+            <div class="autocap-params">
+              <div class="autocap-field">
+                <label for="autoCapIpSel">代理服务器 (IP)</label>
+                <div class="autocap-val-row">
+                  <select id="autoCapIpSel" class="mono"></select>
+                  <button type="button" class="btn btn-sm" id="copyCapHostBtn">复制 IP</button>
+                </div>
+              </div>
+              <div class="autocap-field autocap-port-field">
+                <span class="autocap-field-lbl">端口 (Port)</span>
+                <div class="autocap-val-row">
+                  <code id="autoCapPort" class="autocap-port">8888</code>
+                  <button type="button" class="btn btn-sm" id="copyCapPortBtn">复制端口</button>
+                </div>
+              </div>
+            </div>
+
+            <ol class="autocap-steps">
+              <li>手机进入当前 Wi-Fi 详情 → 代理选「手动」，填入上方 IP 与端口并保存。</li>
+              <li>打开云运动 App 刷新首页，抓到后会自动填入下方输入框并关闭代理。</li>
+              <li>提示成功后再把手机 Wi-Fi 代理改回「无」；若连不上，请在防火墙放行专用网络。</li>
+            </ol>
+
+            <div class="autocap-foot">
+              <span class="autocap-meta tnum" id="autoCapMeta">监听中… 已捕获 0 个请求</span>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="autoCapStopBtn">停止抓包</button>
+            </div>
+          </div>
+        </section>
 
         <div class="dropzone" id="capDropzone">
           <textarea id="capIn" spellcheck="false" aria-label="抓包内容或 ACCESS_TOKEN" placeholder='在此粘贴抓包内容或 ACCESS_TOKEN，也可直接拖入 .json / .txt 文件…

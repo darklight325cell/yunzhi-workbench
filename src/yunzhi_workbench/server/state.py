@@ -9,8 +9,10 @@ from collections import OrderedDict
 
 from ..core import mock_server
 from ..paths import OSM_XML_PATH
+from .capture import CaptureProxyManager
 
 MOCK_ENGINE = mock_server.MockMapiEngine()
+CAPTURE_MANAGER = CaptureProxyManager()
 
 _SERVER_STARTED = time.time()
 

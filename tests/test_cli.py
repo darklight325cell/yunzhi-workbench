@@ -36,6 +36,7 @@ def test_doctor_is_clean_readonly():
     r = _run('doctor')
     assert r.returncode == 0, r.stdout + r.stderr
     assert 'Yunzhi Workbench environment check' in r.stdout
+    assert 'Crypto :' in r.stdout
     assert 'jars   : ok' in r.stdout
     assert 'no upload' in r.stdout.lower() or 'no network' in r.stdout.lower()
 
@@ -46,6 +47,7 @@ def test_doctor_json():
     assert r.returncode == 0, r.stdout + r.stderr
     d = json.loads(r.stdout)
     assert d['ok_python'] is True and d['webui'] is True
+    assert d['crypto_backend'] == 'python' and d['crypto_ok'] is True
 
 
 def test_web_help():

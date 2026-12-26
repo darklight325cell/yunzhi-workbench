@@ -19,6 +19,7 @@ src/yunzhi_workbench/
 ├─ doctor.py            环境自检（只读）
 ├─ paths.py             包内资源路径唯一来源
 ├─ core/
+│  ├─ crypto.py         纯 Python SM2/SM4/Gzip 加密引擎（默认免 Java；保留可选 java 回退）
 │  ├─ route.py          轨迹合成引擎（400m 跑道 / OSM 越野 / 跑走 HSMM / GNSS / f32 里程）
 │  ├─ session.py        会话 Bundle 组装、Client、离线 CLI main
 │  ├─ push.py           协议封装 / 目标护栏 / 分批加密推送 / 回执
@@ -32,7 +33,8 @@ src/yunzhi_workbench/
 │  ├─ server.py         StudioHandler、独占端口服务器、create_server、main
 │  ├─ generation.py     /api/ping、/api/generate、/api/quick/parse（抓包解析）
 │  ├─ sandbox.py        /api/sandbox/*、/api/oneclick、/api/rules、/api/history
-│  ├─ prod.py           后台生产推送任务 + 状态轮询
+│  ├─ prod.py           后台生产推送任务 + 真实批次进度轮询
+│  ├─ capture.py        按需启停的局域网 HTTP 自动抓包代理（免 Root / 免证书）
 │  ├─ state.py          进程状态/常量（MOCK_ENGINE、锁、缓存、TTL）
 │  ├─ utils.py          回环判断、seed 解析、OSM 图缓存、CLI 文本
 │  └─ config.py         兼容路径别名（转发自 paths.py）
@@ -117,6 +119,8 @@ GET /api/push/prod/status?id=<job_id> → 进度/最终回执（JSON）
 | GET | `/theme.css`、`/shared.js`、`/quick.html`、`/quick.css`、`/quick.js`、`/studio.css`、`/studio_fallback.js`、`/studio_canvas.js`、`/studio_api.js`、`/studio.js`、`/index.html`、`/map_adapter.js`、`/mapdata.js`、`/presets.js` | 静态白名单资源（均带 `Cache-Control: no-store`） |
 | GET | `/api/ping` | 场景/设备/AMap 环境 + 进程指纹 + `targets{hfut,app_layer,sandbox}` |
 | POST | `/api/quick/parse` | 解析抓包文本（JSON / cURL / 请求头 / 单 token） |
+| GET | `/api/capture/status` | 自动抓包代理状态与已捕获字段 |
+| POST | `/api/capture/start`、`/api/capture/stop`、`/api/capture/clear` | 按需启停并清理临时局域网 HTTP 代理 |
 | GET | `/api/sandbox/status`、`/api/sandbox/last-request` | 沙箱状态 / 最近抓包回显 |
 | GET | `/api/push/prod/status?id=…`、`/api/push/status?id=…` | 后台任务轮询 |
 | POST | `/api/generate` | 生成 + 四级体检 |
@@ -139,9 +143,9 @@ GET /api/push/prod/status?id=<job_id> → 进度/最终回执（JSON）
 
 `paths.py` 是唯一来源：`PACKAGE_DIR`（包根）、`ASSETS_DIR`、`WEBUI_DIR`、`DATA_DIR`、`JARS_DIR`、`OSM_XML_PATH`、`REAL_RUNS_JSON`、`REPO_ROOT`。所有资源随包分发（`pyproject.toml` `package-data` + `MANIFEST.in`）。
 
-### 5.2 Java 加密桥
+### 5.2 纯 Python 国密引擎（免 Java）
 
-`core/session.py` 通过 `java -cp <jars> YzCrypto ... -` 调用 `assets/jars/YzCrypto.class`（基于 Hutool/BouncyCastle），明文经 stdin 传递。找不到 Java 时给出明确错误；可用 `JAVA_EXE` 指定路径。
+默认由 `core/crypto.py` 使用 `gmssl` + `secrets` CSPRNG 实现与 Hutool 5.8.16 字节级兼容的 `SM2(0x04||C1||C3||C2) + SM4-ECB + Gzip`，无需安装 JDK/JRE，且打包发布体积大幅减小。可通过 `YZ_CRYPTO_BACKEND=java` 切换回旧版 `assets/jars/YzCrypto.class` 加密桥（并保留 Hutool 跨语言互操作回归测试）。
 
 ### 5.3 默认值与环境变量
 

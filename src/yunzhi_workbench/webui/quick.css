@@ -194,6 +194,137 @@
   border: 1px solid var(--border);
 }
 
+/* LAN Auto-Capture Card */
+.autocap-card {
+  margin-bottom: 12px;
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(16, 185, 129, 0.30);
+  background: var(--emerald-soft);
+}
+
+.autocap-card.is-running {
+  border-color: rgba(59, 130, 246, 0.45);
+  background: var(--accent-soft);
+}
+
+.autocap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.autocap-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.autocap-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.autocap-sub {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.autocap-sub code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--accent-text);
+  font-size: 11.5px;
+}
+
+.autocap-active {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.autocap-params {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 10px;
+}
+
+.autocap-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.autocap-field label,
+.autocap-field-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.autocap-val-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.autocap-val-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+
+.autocap-port {
+  flex: 1 1 auto;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.autocap-steps {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.autocap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.autocap-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+@media (max-width: 680px) {
+  .autocap-params {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Dropzone & Textarea */
 .dropzone {
   position: relative;

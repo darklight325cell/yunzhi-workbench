@@ -33,6 +33,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - uses: actions/setup-java@v6
+        if: matrix.python-version == '3.12'
         with:
           distribution: temurin
           java-version: "17"

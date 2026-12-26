@@ -23,6 +23,7 @@
   var activeDt = 2;
   var parsedCapture = null;
   var prodProgressTimer = null;
+  var prodCaptureTimer = null;
   var FORM_STORE_KEY = 'yz_studio_v4_form_v1';
   var FORM_EXCLUDE_IDS = { prodConfirmChk: true, cliBox: true };
   var _seedTimer = null;
@@ -918,6 +919,72 @@
       user_agent: low['user-agent'] || '',
     };
   }
+
+  function stopProdCapturePoll() {
+    if (prodCaptureTimer) {
+      clearInterval(prodCaptureTimer);
+      prodCaptureTimer = null;
+    }
+  }
+
+  async function pollProdCapture() {
+    try {
+      var st = await API.captureStatus();
+      if (!st.ok) return;
+      var box = $('prodAutoCapBox');
+      var meta = $('prodAutoCapMeta');
+      if (st.active) {
+        box.hidden = false;
+        meta.textContent = (st.primary_ip || '127.0.0.1') + ':' + st.port + ' · ' + (st.remaining_s || 0) + 's · ' + (st.requests_seen || 0) + '请求';
+      } else {
+        box.hidden = true;
+      }
+      if (st.captured && st.captured.has_token) {
+        stopProdCapturePoll();
+        var capObj = st.captured.capture_json || { headers: { token: st.captured.token }, url: st.captured.capture_url || '' };
+        $('prodCaptureIn').value = JSON.stringify(capObj, null, 2);
+        $('prodTokenIn').value = st.captured.token || '';
+        $('prodCapHint').textContent = '已自动抓包：token=' + (st.captured.token_masked || 'ok') +
+          (st.captured.device_name ? (' · ' + st.captured.device_name) : '') + '（请将手机代理改回「无」）';
+        await API.captureClear().catch(function () {});
+        scheduleSave();
+        U.toast('已自动抓到凭据并关闭代理', 'ok', 4200);
+      } else if (!st.active) {
+        stopProdCapturePoll();
+      }
+    } catch (e) {
+      stopProdCapturePoll();
+    }
+  }
+
+  $('prodAutoCapBtn').addEventListener('click', async function () {
+    if (backendMode !== 'py') {
+      U.toast('离线模式无法启动自动抓包代理，请运行 yunzhi-workbench web', 'warn', 3000);
+      return;
+    }
+    try {
+      var st = await API.captureStart({ port: 8888, timeout_s: 180 });
+      if (!st.ok) throw new Error(st.error || '无法启动抓包代理');
+      $('prodAutoCapBox').hidden = false;
+      $('prodAutoCapMeta').textContent = (st.primary_ip || '127.0.0.1') + ':' + st.port + ' · ' + (st.remaining_s || 0) + 's';
+      stopProdCapturePoll();
+      prodCaptureTimer = setInterval(pollProdCapture, 1200);
+      U.toast('代理已开启：' + (st.primary_ip || '127.0.0.1') + ':' + st.port, 'ok', 3000);
+    } catch (e) {
+      U.toast(e.message || '开启自动抓包失败', 'err');
+    }
+  });
+
+  $('prodAutoCapStopBtn').addEventListener('click', async function () {
+    stopProdCapturePoll();
+    try {
+      await API.captureStop();
+      $('prodAutoCapBox').hidden = true;
+      U.toast('已关闭自动抓包代理', 'info', 1800);
+    } catch (e) {
+      U.toast(e.message || '停止失败', 'err');
+    }
+  });
 
   $('prodParseCapBtn').addEventListener('click', async function () {
     var raw = ($('prodCaptureIn').value || '').trim();

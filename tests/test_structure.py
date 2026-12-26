@@ -73,9 +73,9 @@ def test_package_exports_and_resource_paths():
 
 
 def test_server_modules_exist():
-    for mod in ('server', 'generation', 'sandbox', 'prod', 'state', 'utils', 'config'):
+    for mod in ('server', 'generation', 'sandbox', 'prod', 'capture', 'state', 'utils', 'config'):
         assert (PKG / 'server' / (mod + '.py')).is_file(), mod
-    for mod in ('route', 'session', 'push', 'osm', 'mock_server', 'adaptive',
+    for mod in ('crypto', 'route', 'session', 'push', 'osm', 'mock_server', 'adaptive',
                 'query', 'cleanup', 'validator'):
         assert (PKG / 'core' / (mod + '.py')).is_file(), mod
 

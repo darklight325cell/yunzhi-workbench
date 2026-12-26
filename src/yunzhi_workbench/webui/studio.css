@@ -781,6 +781,21 @@
   color: var(--danger-text);
 }
 
+.autocap-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(59, 130, 246, 0.42);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .danger-chk {
   margin-top: 8px;
   padding: 9px 10px;

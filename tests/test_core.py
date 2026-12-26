@@ -139,7 +139,11 @@ def test_parse_capture_text_supports_json_curl_headers_and_token():
 
 def test_push_java_encrypt_handles_large_payload_via_stdin():
     import json
+    import shutil
+    from pathlib import Path
     from yunzhi_workbench.core import push, session
+    if not (shutil.which(session.JAVA) or Path(session.JAVA).is_file()):
+        pytest.skip('Java not installed (optional legacy fallback)')
     payload = json.dumps({'pad': 'x' * 40000})
     out = push._java_encrypt(payload, True, session.SANDBOX_PUBLIC_KEY, session.PRIVATE_KEY)
     assert isinstance(out.get('CONTENT'), str) and len(out['CONTENT']) > 0

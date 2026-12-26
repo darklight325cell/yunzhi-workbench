@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 
+from .core.crypto import get_crypto_backend
 from .paths import JARS_DIR, WEBUI_DIR
 
 MIN_PYTHON = (3, 9)
@@ -44,8 +45,15 @@ def check(stream=None):
     out = stream or sys.stdout
     version_ok = sys.version_info >= MIN_PYTHON
     missing = [name for name in REQUIRED_MODULES if not _has_module(name)]
+    try:
+        backend = get_crypto_backend()
+    except ValueError as exc:
+        backend = 'invalid (%s)' % exc
     java = _java_version()
     jars_missing = [name for name in JARS if not (JARS_DIR / name).is_file()]
+    crypto_ok = (backend == 'python' and _has_module('gmssl')) or (
+        backend == 'java' and bool(java) and not jars_missing
+    )
     token = os.environ.get('YZ_TOKEN', '')
     token_view = 'set (redacted)' if token else 'not set (only needed for online read-only queries)'
     print(RULE, file=out)
@@ -53,8 +61,21 @@ def check(stream=None):
     print(RULE, file=out)
     print('  Python : %s%s' % (platform.python_version(), '' if version_ok else '  (need 3.9+)'), file=out)
     print('  deps   : %s' % ('ok' if not missing else 'missing %s -> pip install requests gmssl numpy scipy scikit-learn' % ', '.join(missing)), file=out)
-    print('  Java   : %s' % (java if java else 'not found; SM2/SM4 Java crypto bridge unavailable'), file=out)
-    print('  jars   : %s' % ('ok' if not jars_missing else 'missing %s' % ', '.join(jars_missing)), file=out)
+    if backend == 'python':
+        crypto_msg = 'pure-Python gmssl (ok; Java not required)' if crypto_ok else 'pure-Python gmssl (missing gmssl)'
+    elif backend == 'java':
+        crypto_msg = 'legacy Java bridge (%s)' % ('ok' if crypto_ok else 'missing Java or jars')
+    else:
+        crypto_msg = backend
+    print('  Crypto : %s' % crypto_msg, file=out)
+    print('  Java   : %s' % ((java + ' (optional legacy fallback)') if java else 'not found (optional legacy fallback; not required)'), file=out)
+    if not jars_missing:
+        jars_msg = 'ok'
+    elif backend == 'java':
+        jars_msg = 'missing %s' % ', '.join(jars_missing)
+    else:
+        jars_msg = 'not bundled (optional; pure-Python crypto active)'
+    print('  jars   : %s' % jars_msg, file=out)
     print('  webui  : %s' % ('ok' if (WEBUI_DIR / 'studio.html').is_file() else 'missing studio.html'), file=out)
     print('  Token  : %s' % token_view, file=out)
     print(SUB, file=out)
@@ -74,12 +95,23 @@ def main(argv=None):
     if args.json:
         import json
         rc = check(stream=open(os.devnull, 'w'))
+        try:
+            backend = get_crypto_backend()
+        except ValueError:
+            backend = 'invalid'
+        java = _java_version()
+        jars_missing = [n for n in JARS if not (JARS_DIR / n).is_file()]
+        crypto_ok = (backend == 'python' and _has_module('gmssl')) or (
+            backend == 'java' and bool(java) and not jars_missing
+        )
         data = {
             'python': platform.python_version(),
             'ok_python': sys.version_info >= MIN_PYTHON,
             'missing': [n for n in REQUIRED_MODULES if not _has_module(n)],
-            'java': _java_version(),
-            'jars_missing': [n for n in JARS if not (JARS_DIR / n).is_file()],
+            'crypto_backend': backend,
+            'crypto_ok': crypto_ok,
+            'java': java,
+            'jars_missing': jars_missing,
             'webui': (WEBUI_DIR / 'studio.html').is_file(),
         }
         print(json.dumps(data, ensure_ascii=False, indent=2))

@@ -3,7 +3,7 @@
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](#安装)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests: pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)](#测试)
-[![Release v1.1.0](https://img.shields.io/badge/Release-v1.1.0-blue)](#小白一键版windows-发布包)
+[![Release v1.2.0](https://img.shields.io/badge/Release-v1.2.0-blue)](#小白一键版windows-发布包)
 
 > 云运动 v4 轨迹生成 · 四级端到端校验 · 本地国密沙箱 · 图形化工作台
 > 一个服务只在本机回环运行、支持**粘贴抓包/单 key 一键上传**的跑步轨迹仿真与协议研发工具包。
@@ -12,7 +12,7 @@
 
 ## 小白一键版（Windows 发布包）
 
-从 [Releases](../../releases) 下载 `YunzhiWorkbench-v1.1.0-Windows-x64.zip`，解压后双击 `YunzhiWorkbench.exe`（或 `start.bat`），浏览器会自动打开 <http://127.0.0.1:8765/>：
+从 [Releases](../../releases) 下载对应平台包（`YunzhiWorkbench-v1.2.0-Windows-x64.zip` / `macOS-arm64.zip` / `Linux-x64.tar.gz`），解压后双击 `YunzhiWorkbench.exe`（或 `start.bat` / `start.command` / `start.sh`），浏览器会自动打开 <http://127.0.0.1:8765/>：
 
 1. 粘贴**抓包内容**（整段 `request.json` / cURL / 请求头都可以）**或只填一个 `ACCESS_TOKEN`**；
 2. 抓包未带机型时，在下拉框选一个内置机型（不选则默认 `HONOR(XXX-AN10)`）；
@@ -31,7 +31,9 @@
 - **本地国密沙箱**（`core/mock_server.py`）：`SM2 + SM4 + Gzip + MD5 sign` 完整收发闭环，默认仅监听 `127.0.0.1:8766`，不写任何外部服务。
 - **会话 Bundle 组装**（`core/session.py`）：headers / start / splitPointCheating 批次 / isStandard / finish 一次生成，可导出 JSON。
 - **自适应闭环**（`core/adaptive.py`）：只读拉取历史 → 统计画像 → 参数规划 → 本地回环迭代收敛。
-- **小白一键页**（`quick.html/.css/.js`）：粘贴抓包 / 拖入文件 / 一键粘贴剪贴板或单 key → 自动识别 → 选择机型卡片 → 一键上传 HFUT（实时显示后端批次进度）。
+- **纯 Python 国密加密**（`core/crypto.py`）：默认以纯 Python `gmssl` + `secrets` CSPRNG 实现与 Hutool 字节级兼容的 `SM2(C1C3C2) + SM4-ECB + Gzip + MD5 sign`，**彻底免 Java/JRE**（可用 `YZ_CRYPTO_BACKEND=java` 回退至旧版 Java 桥）。
+- **局域网一键自动抓包**（`server/capture.py`）：面向 HFUT 明文 HTTP `/m-api/` 的临时按需代理，免 Root、免装 CA 证书；抓到凭据或 3 分钟超时自动关闭，HTTPS 流量原样透传不解密。
+- **小白一键页**（`quick.html/.css/.js`）：一键开启自动抓包 / 粘贴抓包 / 拖入文件 / 一键粘贴剪贴板或单 key → 自动识别 → 选择机型卡片 → 一键上传 HFUT（实时显示后端批次进度）。
 - **安全护栏**：服务只回环绑定、端口独占、请求 Host/Origin 校验、生产推送需显式 confirm + 页面勾选、密码学相关常量均可由环境变量覆盖。
 - **双前端**：`quick.html` 小白一键页 + `studio.html` 高级工作台 + `index.html` 1:1 手机详情复刻页；响应式布局适配窄窗口/浏览器高倍缩放。
 
@@ -47,9 +49,9 @@
 
 ## 安装
 
-**小白用户**：直接下载 Windows 发布包即可（自带精简 JRE，无需 Python/Java）。
+- **小白用户**：直接下载对应平台发布包即可（Windows `.zip` / macOS `.zip` / Linux `.tar.gz`），**无需安装 Python 或 Java**。
 
-从源码运行/开发：需要 Python **3.9+**、Java 17+（SM2/SM4 加密桥 `YzCrypto` 需要 Java；可用 `JAVA_EXE` 指定）。
+从源码运行/开发：需要 Python **3.9+**（已默认使用纯 Python `gmssl` 加密，**无需 Java**；仅当显式设置 `YZ_CRYPTO_BACKEND=java` 或跑 Hutool 跨语言互操作测试时才需要 JDK 17+）。
 
 ```bash
 git clone https://github.com/<your-account>/yunzhi-workbench.git
@@ -127,7 +129,8 @@ yunzhi-workbench adaptive demo
 | `YZ_PROD_CONFIRM` | `PRODUCTION_WRITE_CONFIRMED` | 页面/接口生产推送确认口令 |
 | `YZ_SANDBOX_UTC_WINDOW` | `300` | 沙箱允许的时钟偏差（秒） |
 | `AMAP_WEB_KEY` / `AMAP_SECURITY_CODE` | 空 | 可选高德 JS API 配置（前端地图） |
-| `JAVA_EXE` | 自动探测 | Java 可执行文件路径 |
+| `YZ_CRYPTO_BACKEND` | `python` | 国密加密后端：`python`（默认纯 Python `gmssl`，免 Java）/ `java`（旧版 Hutool 桥回退） |
+| `JAVA_EXE` | 自动探测 | 仅 `YZ_CRYPTO_BACKEND=java` 时使用的 Java 路径 |
 
 更多变量见 `yunzhi-workbench <command> --help` 与 [docs/usage.md](docs/usage.md)。
 
@@ -140,6 +143,8 @@ yunzhi-workbench adaptive demo
 | GET | `/theme.css`、`/shared.js`、`/quick.html`、`/quick.css`、`/quick.js`、`/studio.html`、`/studio.css`、`/studio_fallback.js`、`/studio_canvas.js`、`/studio_api.js`、`/studio.js`、`/index.html`、`/map_adapter.js`、`/mapdata.js`、`/presets.js` | 静态白名单资源（包内 `webui/`，统一带 `Cache-Control: no-store` 防旧缓存） |
 | GET | `/api/ping` | 能力/场景/设备配置 + 进程指纹 + 目标预设 `targets{hfut,app_layer,sandbox}` |
 | POST | `/api/quick/parse` | 解析抓包输入（JSON / cURL / 请求头 / 单 token）→ token/device 字段 |
+| GET | `/api/capture/status` | 局域网自动抓包代理状态 / 实时请求计数 / 已捕获凭据 |
+| POST | `/api/capture/start`、`/api/capture/stop`、`/api/capture/clear` | 按需开启/关闭/清空临时局域网 HTTP 自动抓包代理 |
 | GET | `/api/sandbox/status`、`/api/sandbox/last-request` | 内置沙箱状态 / 最近抓包回显 |
 | GET | `/api/push/prod/status?id=…` | 生产推送后台任务轮询（JSON） |
 | POST | `/api/generate` | 生成轨迹 + Bundle + Tier 1/2/3 指标 |
@@ -157,8 +162,8 @@ yunzhi-workbench adaptive demo
 yunzhi-workbench/
 ├─ src/yunzhi_workbench/
 │  ├─ __init__.py / __main__.py / cli.py / doctor.py / paths.py
-│  ├─ core/            # route 合成 · session 组装 · validator 四级校验 · osm · mock_server · push · adaptive · query · cleanup
-│  ├─ server/          # HTTP 服务：server / generation / sandbox / prod / state / utils
+│  ├─ core/            # crypto 纯Python国密 · route 合成 · session 组装 · validator 四级校验 · osm · mock_server · push · adaptive · query · cleanup
+│  ├─ server/          # HTTP 服务：server / generation / sandbox / prod / capture / state / utils
 │  ├─ webui/           # theme.css · shared.js · quick.*（一键页）· studio.* + studio_{fallback,canvas,api}.js（高级工作台）· index.html · map_adapter.js · mapdata.js · presets.js
 │  └─ assets/          # osm_big.xml · data/real_runs.json · jars/（SM2/SM4 Java 加密桥）
 ├─ tests/              # 结构 / Web 集成 / 核心 / CLI 测试

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from ..core import push
 from ..paths import WEBUI_DIR
-from .state import ALLOWED_STATIC_FILES, MOCK_ENGINE, MAX_BODY_BYTES
+from .state import ALLOWED_STATIC_FILES, CAPTURE_MANAGER, MOCK_ENGINE, MAX_BODY_BYTES
 from .utils import _is_loopback_host
 from .generation import handle_generate, handle_ping, handle_quick_parse
 from .prod import handle_prod_push, handle_prod_status
@@ -109,6 +109,9 @@ class StudioHandler(SimpleHTTPRequestHandler):
             return
         if path_only == '/api/sandbox/last-request':
             self._send_json(HTTPStatus.OK, MOCK_ENGINE.get_last_capture_request())
+            return
+        if path_only == '/api/capture/status':
+            self._send_json(HTTPStatus.OK, CAPTURE_MANAGER.status())
             return
         if path_only == '/favicon.ico':
             self.send_response(HTTPStatus.NO_CONTENT)
@@ -208,6 +211,19 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 MOCK_ENGINE.reset()
                 self._send_json(HTTPStatus.OK, MOCK_ENGINE.status_summary())
                 return
+            if path_only == '/api/capture/start':
+                st = CAPTURE_MANAGER.start(
+                    port=params.get('port', 8888),
+                    timeout_s=params.get('timeout_s', 180),
+                )
+                self._send_json(HTTPStatus.OK if st.get('ok') else HTTPStatus.BAD_REQUEST, st)
+                return
+            if path_only == '/api/capture/stop':
+                self._send_json(HTTPStatus.OK, CAPTURE_MANAGER.stop())
+                return
+            if path_only == '/api/capture/clear':
+                self._send_json(HTTPStatus.OK, CAPTURE_MANAGER.clear())
+                return
             self._send_json(HTTPStatus.NOT_FOUND, {'ok': False, 'error': 'unknown endpoint'})
         except Exception as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {'ok': False, 'error': str(exc)})
@@ -274,6 +290,7 @@ def main(argv=None):
     except KeyboardInterrupt:
         print('\n[*] 已停止工作台服务')
     finally:
+        CAPTURE_MANAGER.stop()
         srv.shutdown()
         srv.server_close()
 

@@ -23,6 +23,7 @@ import requests
 from pathlib import Path
 from urllib.parse import urlparse
 
+from . import crypto  # noqa: E402
 from . import route  # noqa: E402
 from . import session  # noqa: E402
 from ..timeutil import format_epoch_cn, parse_epoch_cn
@@ -120,26 +121,16 @@ def _fmt_epoch(ep):
 
 
 def _java_encrypt(plain, gz, pub_key, priv_key):
-    import subprocess
-    # 明文经 stdin 传给 Java：绕开 Windows argv ~32KB 上限，也避免明文/私钥暴露在进程参数表
-    cmd = [session.JAVA, '-cp', session.CP, 'YzCrypto', pub_key, priv_key, '-']
-    if gz:
-        cmd.append('gzip')
-    try:
-        r = subprocess.run(cmd, cwd=session.JAR_DIR, input=plain.encode('utf-8'),
-                           capture_output=True, timeout=120)
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise RuntimeError('Java 加密桥启动失败（检查 JAVA_EXE / jars/）: %s' % exc)
-    stdout = (r.stdout or b'').decode('utf-8', 'replace')
-    stderr = (r.stderr or b'').decode('utf-8', 'replace')
-    out = {}
-    for line in stdout.splitlines():
-        if '=' in line:
-            k, v = line.split('=', 1)
-            out[k] = v
-    if 'CONTENT' not in out:
-        raise RuntimeError('Hutool YzCrypto 加密失败:\n' + stdout + stderr)
-    return out
+    return crypto.encrypt_payload_java(
+        plain, gz, pub_key, priv_key, session.JAVA, session.CP, session.JAR_DIR
+    )
+
+
+def _encrypt_payload(plain, gz, pub_key, priv_key):
+    return crypto.encrypt_payload(
+        plain, gz, pub_key, priv_key,
+        java_exe=session.JAVA, cp=session.CP, jar_dir=session.JAR_DIR,
+    )
 
 
 def build_capture_record(url, headers, body_bytes, elapsed_ms, session_id=None, app_id='com.yunzhi.tiyu'):
@@ -322,7 +313,7 @@ class PushClient:
 
     def call(self, path, payload, gz=False, gz_resp=False, timeout=None, utc_override=None):
         plain = payload if isinstance(payload, str) else json.dumps(payload, separators=(',', ':'), ensure_ascii=False)
-        d = _java_encrypt(plain, gz, self.pub_key, self.priv_key)
+        d = _encrypt_payload(plain, gz, self.pub_key, self.priv_key)
         body = json.dumps({'content': d['CONTENT'], 'cipherKey': d['CIPHER']}, separators=(',', ':'))
         body_bytes = body.encode('utf-8')
         headers = self.make_headers(utc=utc_override)

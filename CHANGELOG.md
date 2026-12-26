@@ -5,7 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
 ### Added
+- Pure-Python SM2/SM4 cryptographic engine (`core/crypto.py`) using `gmssl` + `secrets` CSPRNG, byte-compatible with Hutool 5.8.16 (`0x04 || C1 || C3 || C2` + SM4-ECB-PKCS7 + gzip); removes Java/JRE dependency by default (`YZ_CRYPTO_BACKEND=java` retained as optional fallback).
+- On-demand LAN HTTP auto-capture proxy (`server/capture.py`, `/api/capture/{status,start,stop,clear}`) integrated into `quick.html` and `studio.html`: rootless and certificate-free for plain-HTTP HFUT `/m-api/`, blind `CONNECT` passthrough for HTTPS, SSRF guard on loopback/link-local upstreams, in-memory only, auto-stops after capture or timeout.
+- Cross-platform zero-Java desktop release pipeline: `scripts/build_release.py` and `.github/workflows/release.yml` build Windows `.zip`, macOS `.zip`, and Linux `.tar.gz` without JRE or `assets/jars/`.
+- Tests: `tests/test_crypto.py` (including real Java Hutool cross-decrypt interop when JDK is present) and `tests/test_capture.py` (HTTP sniff + forward + auto-stop, `CONNECT` tunnel relay, SSRF guard, `/api/capture/*` lifecycle).
 - Rewritten zero-build modular frontend (`theme.css`, `shared.js`, `studio_fallback.js`, `studio_canvas.js`, `studio_api.js`) with Dark Telemetry / Light Lab theme toggle, accessible confirmation modal, toast notifications, HiDPI interactive telemetry charts, 4-tab Studio inspector, anchor pill list, and file-drop/clipboard capture import on `quick.html`.
 - Real batch progress reporting for background production pushes: `push.push_session_bundle` `progress_cb` updates `_PROD_JOBS[job_id]['progress']`, exposed via `GET /api/push/prod/status` and rendered live in both `quick.html` and `studio.html`.
 - Regression tests covering `Cache-Control: no-store`, production job progress reporting, canonical `yunzhi-workbench` CLI prefix in frontend modules, and large-payload (>40 KB) stdin encryption in `push._java_encrypt`.

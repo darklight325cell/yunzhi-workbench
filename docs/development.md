@@ -2,8 +2,8 @@
 
 ## 环境
 
-- Python 3.9+（CI 覆盖 3.9–3.12），Node.js（仅用于 `node --check` 检查前端 JS，可选）
-- JDK 17+（SM2/SM4 加密桥运行测试需要）
+- Python 3.9+（CI 覆盖 3.9–3.12，默认纯 Python `gmssl` 加密无需 Java），Node.js（仅用于 `scripts/check.py` 检查前端 JS，可选）
+- JDK 17+（可选，仅在 Python 3.12 CI 与本地运行 Hutool 跨语言互操作测试时使用）
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -37,18 +37,19 @@ python scripts/check.py
 - [ ] 没有提交敏感数据、真实主机/账号、临时文件
 - [ ] 默认网络行为仍为 loopback；新增外联需显式开关并说明风险
 
-## Windows 发布包（小白版）
+## 多端桌面发布包（Windows / macOS / Linux，免 Java）
 
 ```bash
 pip install pyinstaller
-python scripts/build_release.py          # 生成精简 JRE + PyInstaller exe + ZIP
-# 输出: build/release/YunzhiWorkbench-v<版本>-Windows-x64.zip
+python scripts/build_release.py          # 默认纯 Python 免 Java 构建
+# Windows/macOS 输出 .zip，Linux 输出 .tar.gz
+# 仅在需要旧版 JRE 时才传: --with-java-runtime
 ```
 
-- `packaging/launcher.py`：exe 入口，等价于 `yunzhi-workbench web`（自动打开浏览器）。
+- `packaging/launcher.py`：可执行文件入口，等价于 `yunzhi-workbench web`（自动打开 `/`）。
 - `packaging/README-使用说明.txt`：随包中文使用说明。
-- 打包时排除 scipy/sklearn（发布包只需要 numpy + 精简 JRE `java.base/java.logging/java.xml`）；`validate` 完整 CLI 仍建议源码/完整环境运行。
-- GitHub 上推送 `v*` tag 会触发 `.github/workflows/release.yml`，自动构建并把 ZIP 附到 Release。
+- 打包默认排除 `scipy`/`sklearn` 以及 `runtime/`/`assets/jars/`，大幅缩小包体。
+- GitHub 上推送 `v*` tag 会触发 `.github/workflows/release.yml` 三端并行构建（Windows / macOS / Linux）并上传到同一个 GitHub Release。
 
 ## 发布流程（维护者）
 
@@ -59,6 +60,6 @@ python scripts/build_release.py          # 生成精简 JRE + PyInstaller exe + 
 
 ## 已知设计取舍
 
-- `core/session.py` 的 Java 加密桥依赖随包 `assets/jars/`（约 11MB）；若裁剪需同步修改 `paths.py` 与 doctor。
+- 默认加密由 `core/crypto.py` 纯 Python `gmssl` 承担；`assets/jars/` 仅保留在源码仓库供 Hutool 跨语言互操作回归与 `YZ_CRYPTO_BACKEND=java` 回退使用，不再打进桌面发布包。
 - 旧版 `deliverable/` 交付档案不在本仓库中；工作台版本（`yunzhi-workbench`）为独立 GitHub 仓库，旧 `yunzhi-run-page` 仅作历史存档。
 - `presets.js`、`mapdata.js` 含大量演示数据；修改时注意同步测试的最小长度断言。

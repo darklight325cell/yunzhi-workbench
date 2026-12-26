@@ -42,6 +42,10 @@
     prodStatus: function (jobId) {
       return U.getJson('/api/push/prod/status?id=' + encodeURIComponent(jobId), '生产推送状态接口');
     },
+    captureStatus: function () { return U.getJson('/api/capture/status', '自动抓包状态'); },
+    captureStart: function (opts) { return U.postJson('/api/capture/start', opts || {}, '开启自动抓包'); },
+    captureStop: function () { return U.postJson('/api/capture/stop', {}, '停止自动抓包'); },
+    captureClear: function () { return U.postJson('/api/capture/clear', {}, '清理抓包缓存'); },
     buildPushCliCmd: buildPushCliCmd,
   };
 })(window);

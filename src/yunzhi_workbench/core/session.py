@@ -30,9 +30,9 @@ from urllib.parse import urlparse
 import requests
 
 try:
-    from . import route
+    from . import crypto, route
 except Exception as e:  # pragma: no cover
-    print('[!] 无法导入 route.py:', e)
+    print('[!] 无法导入 route/crypto:', e)
     raise
 
 # ---------------- 固定素材（从 3.6.7/3.6.8 APK 逆向得到） ----------------
@@ -163,32 +163,20 @@ DEFAULT_DISLIKES = 5  # 真机 raId=36 (T3) 每次从 6 个候选点中抽取 5 
 
 # ---------------- 加解密 ----------------
 def _java_encrypt(plain, gz, pub_key=None):
-    # 明文经 stdin 传给 Java：绕开 Windows argv ~32KB 上限，也避免明文/私钥暴露在进程参数表
-    cmd = [JAVA, '-cp', CP, 'YzCrypto', pub_key or PUBLIC_KEY, PRIVATE_KEY, '-']
-    if gz:
-        cmd.append('gzip')
-    try:
-        r = subprocess.run(cmd, cwd=JAR_DIR, input=plain.encode('utf-8'),
-                           capture_output=True, timeout=120)
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise RuntimeError('Java 加密桥启动失败（检查 JAVA_EXE / jars/）: %s' % exc)
-    stdout = (r.stdout or b'').decode('utf-8', 'replace')
-    stderr = (r.stderr or b'').decode('utf-8', 'replace')
-    out = {}
-    for line in stdout.splitlines():
-        if '=' in line:
-            k, v = line.split('=', 1)
-            out[k] = v
-    if 'CONTENT' not in out:
-        raise RuntimeError('Hutool 加密失败（检查 jars/ 与 JAVA_EXE）:\n' + stdout + stderr)
-    return out
+    return crypto.encrypt_payload_java(
+        plain, gz, pub_key or PUBLIC_KEY, PRIVATE_KEY, JAVA, CP, JAR_DIR
+    )
+
+
+def encrypt_payload(plain, gz, pub_key=None):
+    return crypto.encrypt_payload(
+        plain, gz, pub_key or PUBLIC_KEY, PRIVATE_KEY,
+        java_exe=JAVA, cp=CP, jar_dir=JAR_DIR,
+    )
 
 
 def _sm4_decrypt(key_b64, data_b64):
-    from gmssl.sm4 import CryptSM4, SM4_DECRYPT
-    c = CryptSM4()
-    c.set_key(base64.b64decode(key_b64), SM4_DECRYPT)
-    return c.crypt_ecb(base64.b64decode(data_b64))
+    return crypto.sm4_decrypt_ecb_b64(key_b64, data_b64)
 
 
 class Client:
@@ -220,7 +208,7 @@ class Client:
 
     def call(self, path, payload, gz=False, gz_resp=False, timeout=None, utc_override=None):
         plain = payload if isinstance(payload, str) else json.dumps(payload, separators=(',', ':'), ensure_ascii=False)
-        d = _java_encrypt(plain, gz, pub_key=self.pub_key)
+        d = encrypt_payload(plain, gz, pub_key=self.pub_key)
         body = json.dumps({'content': d['CONTENT'], 'cipherKey': d['CIPHER']}, separators=(',', ':'))
         headers = self.make_headers(utc=utc_override)
         try:

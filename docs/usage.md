@@ -4,9 +4,9 @@
 
 ## 0. 小白一键上传（默认首页）
 
-1. Windows 用户下载 Release 包 `YunzhiWorkbench-v1.1.0-Windows-x64.zip`，解压后双击 `YunzhiWorkbench.exe`（或 `start.bat`）。发布包自带精简 JRE，无需安装 Python/Java。
+1. 下载对应平台 Release 包（Windows `.zip` / macOS `.zip` / Linux `.tar.gz`），解压后双击 `YunzhiWorkbench.exe`（或 `start.bat` / `start.command` / `start.sh`）。默认纯 Python 国密加密，无需安装 Python 或 Java。
 2. 浏览器自动打开 `http://127.0.0.1:8765/`（一键上传页 `quick.html`）。
-3. 粘贴**抓包内容**（整段 `request.json` / cURL / 请求头）**或只填一个 `ACCESS_TOKEN`**。
+3. 点击「**开启自动抓包**」（手机与电脑连同一 Wi-Fi，按提示填代理 IP/端口刷新 App，抓到后自动填表并关闭代理），或手动粘贴抓包内容 / 单个 `ACCESS_TOKEN`。
 4. 抓包没有机型信息时，可在下拉框选择内置机型（默认 `HONOR(XXX-AN10)`）。
 5. 勾选确认 → 点击「**开始一键上传**」→ 等待约 12 分钟（2 km、T3、realtime，页面会实时显示已上报批次与剩余时间）。
 
@@ -133,11 +133,12 @@ yunzhi-workbench cleanup --base http://127.0.0.1:8766/m-api/ --token TEST_SERVER
 | `YZ_PROD_CONFIRM` | Web 生产推送 confirm 口令 |
 | `YZ_SANDBOX_UTC_WINDOW` | 沙箱 UTC 窗口容差（秒，默认 300） |
 | `AMAP_WEB_KEY` / `AMAP_SECURITY_CODE` | 可选高德 JS API（前端地图） |
-| `JAVA_EXE` | Java 可执行文件路径 |
+| `YZ_CRYPTO_BACKEND` | 国密后端：`python`（默认纯 Python `gmssl`，免 Java）/ `java`（旧版回退） |
+| `JAVA_EXE` | 仅 `YZ_CRYPTO_BACKEND=java` 时使用的 Java 路径 |
 
 ## 10. 常见问题
 
 - **启动报端口占用**：旧进程还在运行。Windows: `netstat -ano | findstr :8765` 找到 PID，`taskkill /PID <pid> /F`；Linux/macOS: `lsof -i :8765`。
-- **找不到 Java / 加密桥失败**：安装 JDK 17+，或设置 `JAVA_EXE`；确认 `yunzhi-workbench doctor` 显示 jars ok。
+- **需要使用旧版 Java 加密桥时**：安装 JDK 17+，设置 `YZ_CRYPTO_BACKEND=java`（可选 `JAVA_EXE`）；默认纯 Python 后端无需 Java。
 - **浏览器页面仍是旧版**：`Ctrl+F5`；并确认没有旧版服务占用同一端口。
 - **`/api/generate` 返回错误**：查看响应中 `validation.tier1.issues`；`seed` 可复现问题，便于提交 Issue。

@@ -598,9 +598,16 @@
           <div class="ctrl">
             <div class="ctrl-head">
               <label for="prodCaptureIn">智能抓包解析（支持 JSON / cURL / 请求头）</label>
-              <button type="button" class="chip chip-xs" id="prodParseCapBtn">解析填充</button>
+              <div class="pick-group">
+                <button type="button" class="chip chip-xs" id="prodAutoCapBtn">自动抓包</button>
+                <button type="button" class="chip chip-xs" id="prodParseCapBtn">解析填充</button>
+              </div>
             </div>
-            <textarea id="prodCaptureIn" class="code-box" rows="3" placeholder='可选：粘贴抓包 request.json / cURL / 请求头，自动提取 token 与设备信息（忽略其中的生产 URL）'></textarea>
+            <div id="prodAutoCapBox" class="autocap-mini" hidden>
+              <span class="mono tnum" id="prodAutoCapMeta">代理未启动</span>
+              <button type="button" class="chip chip-xs" id="prodAutoCapStopBtn">停止</button>
+            </div>
+            <textarea id="prodCaptureIn" class="code-box" rows="3" placeholder='可选：粘贴抓包 request.json / cURL / 请求头，或点击上方「自动抓包」获取（忽略生产 URL）'></textarea>
             <div class="ctrl-hint" id="prodCapHint"></div>
           </div>
 

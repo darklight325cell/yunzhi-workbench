@@ -121,17 +121,24 @@ def _fmt_epoch(ep):
 
 def _java_encrypt(plain, gz, pub_key, priv_key):
     import subprocess
-    cmd = [session.JAVA, '-cp', session.CP, 'YzCrypto', pub_key, priv_key, plain]
+    # 明文经 stdin 传给 Java：绕开 Windows argv ~32KB 上限，也避免明文/私钥暴露在进程参数表
+    cmd = [session.JAVA, '-cp', session.CP, 'YzCrypto', pub_key, priv_key, '-']
     if gz:
         cmd.append('gzip')
-    r = subprocess.run(cmd, cwd=session.JAR_DIR, capture_output=True, text=True, encoding='utf-8', timeout=60)
+    try:
+        r = subprocess.run(cmd, cwd=session.JAR_DIR, input=plain.encode('utf-8'),
+                           capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeError('Java 加密桥启动失败（检查 JAVA_EXE / jars/）: %s' % exc)
+    stdout = (r.stdout or b'').decode('utf-8', 'replace')
+    stderr = (r.stderr or b'').decode('utf-8', 'replace')
     out = {}
-    for line in r.stdout.splitlines():
+    for line in stdout.splitlines():
         if '=' in line:
             k, v = line.split('=', 1)
             out[k] = v
     if 'CONTENT' not in out:
-        raise RuntimeError('Hutool YzCrypto 加密失败:\n' + r.stdout + r.stderr)
+        raise RuntimeError('Hutool YzCrypto 加密失败:\n' + stdout + stderr)
     return out
 
 

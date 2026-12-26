@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+- Rewritten zero-build modular frontend (`theme.css`, `shared.js`, `studio_fallback.js`, `studio_canvas.js`, `studio_api.js`) with Dark Telemetry / Light Lab theme toggle, accessible confirmation modal, toast notifications, HiDPI interactive telemetry charts, 4-tab Studio inspector, anchor pill list, and file-drop/clipboard capture import on `quick.html`.
+- Real batch progress reporting for background production pushes: `push.push_session_bundle` `progress_cb` updates `_PROD_JOBS[job_id]['progress']`, exposed via `GET /api/push/prod/status` and rendered live in both `quick.html` and `studio.html`.
+- Regression tests covering `Cache-Control: no-store`, production job progress reporting, canonical `yunzhi-workbench` CLI prefix in frontend modules, and large-payload (>40 KB) stdin encryption in `push._java_encrypt`.
+
+### Changed
+- `yunzhi-workbench web` now prints both URLs and opens `/` (`quick.html`) by default, matching `README.md` and `packaging/README-使用说明.txt`.
+- CI workflow now runs `python scripts/check.py` to syntax-check all 9 frontend JS files plus Python compilation and privacy/preset invariants.
+- Refreshed `docs/images/` screenshots and synced `README.md`, `docs/architecture.md`, `docs/usage.md`, `docs/development.md`, and `packaging/README-使用说明.txt`.
+
+### Fixed
+- Added `Cache-Control: no-store` header across `StudioHandler` responses so browsers and `#phoneFrame` never serve stale cached HTML/JS after upgrades.
+- `push._java_encrypt` now passes plaintext over `stdin` (`-`) matching `session._java_encrypt`, eliminating Windows 32 KB argv limit failures on long-distance payloads.
+- Fixed `wasHiddenViewport` TDZ `ReferenceError` in `index.html` and unified legacy `yz-workbench` CLI prefixes to `yunzhi-workbench` in frontend generators.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

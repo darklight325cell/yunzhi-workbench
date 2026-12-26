@@ -16,7 +16,7 @@
 
 1. 粘贴**抓包内容**（整段 `request.json` / cURL / 请求头都可以）**或只填一个 `ACCESS_TOKEN`**；
 2. 抓包未带机型时，在下拉框选一个内置机型（不选则默认 `HONOR(XXX-AN10)`）；
-3. 勾选确认 → 点击「**一键生成并上传**」，内置目标为 HFUT `http://210.45.246.53:8088/m-api/`（2 km、T3、实时节奏，约 12 分钟）。
+3. 勾选确认 → 点击「**开始一键上传**」，内置目标为 HFUT `http://210.45.246.53:8088/m-api/`（2 km、T3、实时节奏，约 12 分钟）。
 
 - **抓包优先**：抓包里的 `token / deviceId / deviceName / version / sysVersion / User-Agent` 会直接使用；只有单 key 时，deviceId 随机生成 64 位 hex，机型取下拉选择。
 - 发布包自带精简 JRE（`runtime/`），**无需另装 Python / Java**；高级功能可点页面底部「打开高级工作台」或访问 `/studio.html`。
@@ -25,13 +25,13 @@
 
 ## 功能特性
 
-- **图形化参数工作台**（`src/yunzhi_workbench/webui/`）：三栏布局（参数 / 地图+波形 / 四级体检），支持田径场、校园 OSM 越野、T1/T3/T4 打卡规则、随机种子、实时同步预览。
+- **图形化参数工作台**（`src/yunzhi_workbench/webui/`）：三栏布局（参数 / 地图+手机实景 / 右侧四标签检视器：体检波形 / 沙箱 / 导出 / 生产推送），统一深浅双主题切换（`theme.css`）、HiDPI 交互波形图、田径场与校园 OSM 越野、T1/T3/T4 打卡规则、随机种子与实时同步预览。
 - **v4 轨迹合成引擎**（`core/route.py`）：400m 跑道流形 + OSM 建筑/水体避障、跑走两态生物力学、GNSS 滤波、IEEE-754 float32 里程与配速格点、动态打卡表。
 - **四级端到端校验**（`core/validator.py`）：Tier 1 协议量化指纹、Tier 2 物理/草坪门禁、Tier 3 统计与频谱、Tier 4 C2ST 红蓝对抗；支持对真实基准（13 条记录）做零误报回归。
 - **本地国密沙箱**（`core/mock_server.py`）：`SM2 + SM4 + Gzip + MD5 sign` 完整收发闭环，默认仅监听 `127.0.0.1:8766`，不写任何外部服务。
 - **会话 Bundle 组装**（`core/session.py`）：headers / start / splitPointCheating 批次 / isStandard / finish 一次生成，可导出 JSON。
 - **自适应闭环**（`core/adaptive.py`）：只读拉取历史 → 统计画像 → 参数规划 → 本地回环迭代收敛。
-- **小白一键页**（`quick.html/.css/.js`）：粘贴抓包或单 key → 自动识别 → 生成 2 km → 一键上传 HFUT；支持内置机型选择。
+- **小白一键页**（`quick.html/.css/.js`）：粘贴抓包 / 拖入文件 / 一键粘贴剪贴板或单 key → 自动识别 → 选择机型卡片 → 一键上传 HFUT（实时显示后端批次进度）。
 - **安全护栏**：服务只回环绑定、端口独占、请求 Host/Origin 校验、生产推送需显式 confirm + 页面勾选、密码学相关常量均可由环境变量覆盖。
 - **双前端**：`quick.html` 小白一键页 + `studio.html` 高级工作台 + `index.html` 1:1 手机详情复刻页；响应式布局适配窄窗口/浏览器高倍缩放。
 
@@ -137,7 +137,7 @@ yunzhi-workbench adaptive demo
 |---|---|---|
 | GET | `/` | 一键上传页面（`quick.html`） |
 | GET | `/studio.html` | 高级参数工作台（`studio.html`） |
-| GET | `/quick.html`、`/quick.css`、`/quick.js`、`/studio.css`、`/studio.js`、`/index.html`、`/map_adapter.js`、`/mapdata.js`、`/presets.js` | 静态白名单资源（包内 `webui/`） |
+| GET | `/theme.css`、`/shared.js`、`/quick.html`、`/quick.css`、`/quick.js`、`/studio.html`、`/studio.css`、`/studio_fallback.js`、`/studio_canvas.js`、`/studio_api.js`、`/studio.js`、`/index.html`、`/map_adapter.js`、`/mapdata.js`、`/presets.js` | 静态白名单资源（包内 `webui/`，统一带 `Cache-Control: no-store` 防旧缓存） |
 | GET | `/api/ping` | 能力/场景/设备配置 + 进程指纹 + 目标预设 `targets{hfut,app_layer,sandbox}` |
 | POST | `/api/quick/parse` | 解析抓包输入（JSON / cURL / 请求头 / 单 token）→ token/device 字段 |
 | GET | `/api/sandbox/status`、`/api/sandbox/last-request` | 内置沙箱状态 / 最近抓包回显 |
@@ -159,7 +159,7 @@ yunzhi-workbench/
 │  ├─ __init__.py / __main__.py / cli.py / doctor.py / paths.py
 │  ├─ core/            # route 合成 · session 组装 · validator 四级校验 · osm · mock_server · push · adaptive · query · cleanup
 │  ├─ server/          # HTTP 服务：server / generation / sandbox / prod / state / utils
-│  ├─ webui/           # quick.html/.css/.js（小白一键页）· studio.html/.css/.js（高级工作台）· index.html · map_adapter.js · mapdata.js · presets.js
+│  ├─ webui/           # theme.css · shared.js · quick.*（一键页）· studio.* + studio_{fallback,canvas,api}.js（高级工作台）· index.html · map_adapter.js · mapdata.js · presets.js
 │  └─ assets/          # osm_big.xml · data/real_runs.json · jars/（SM2/SM4 Java 加密桥）
 ├─ tests/              # 结构 / Web 集成 / 核心 / CLI 测试
 ├─ docs/               # 架构、使用、开发文档 + 截图
@@ -177,7 +177,7 @@ yunzhi-workbench/
 ```bash
 python -m pytest            # 结构 + HTTP 集成 + 核心回归 + CLI
 python -m ruff check src tests
-node --check src/yunzhi_workbench/webui/studio.js
+python scripts/check.py     # 编译全部 Python、检查全部 9 个前端 JS、核对预设与隐私不变量
 ```
 
 CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)，会在 Python 3.9–3.12 上运行 `pytest` 与 `ruff`。

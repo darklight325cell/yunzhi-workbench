@@ -425,25 +425,60 @@
         data = start;
       } else {
         var jobId = start.job_id;
+        var estTotalSec = Math.max(60, Number(start.estimated_duration_s) || 720);
+        var latestBatchDone = 0;
+        var latestBatchTotal = Number(start.total_batches) || 0;
+        var lastLoggedBatch = 0;
         jobStartMs = Date.now();
+        var estMin = Math.max(1, Math.round(estTotalSec / 60));
         addLine('上传任务已启动（job=' + U.escHtml(jobId) + '），目标：' + U.escHtml(start.target_base || targetBase));
-        setProgress(6, '正在实时上传…', '已等待 0 分 00 秒 / 约 12 分钟');
+        setProgress(
+          6,
+          latestBatchTotal > 0 ? ('正在实时上传（批次 0 / ' + latestBatchTotal + '）…') : '正在实时上传…',
+          '已等待 0 分 00 秒 / 约 ' + estMin + ' 分钟'
+        );
         if (progressTimer) clearInterval(progressTimer);
         progressTimer = setInterval(function () {
           var elapsed = Math.floor((Date.now() - jobStartMs) / 1000);
-          var pct = Math.min(99, Math.round(6 + (elapsed / 720) * 93));
-          var remain = Math.max(0, 720 - elapsed);
+          var timePct = 6 + (elapsed / estTotalSec) * 93;
+          var batchPct = latestBatchTotal > 0 ? (6 + (latestBatchDone / latestBatchTotal) * 90) : 0;
+          var pct = Math.min(99, Math.round(Math.max(timePct, batchPct)));
+          var remain = Math.max(0, estTotalSec - elapsed);
+          var lbl = latestBatchTotal > 0
+            ? ('正在实时上传（批次 ' + latestBatchDone + ' / ' + latestBatchTotal + '）…')
+            : '正在实时上传…';
           setProgress(
             pct,
-            '正在实时上传…',
+            lbl,
             '已等待 ' + U.fmtElapsed(elapsed) + ' · 预计剩余约 ' + U.fmtElapsed(remain)
           );
         }, 1000);
 
-        for (var k = 0; k < 400; k++) {
+        for (var k = 0; k < 1200; k++) {
           await U.sleep(3000);
           var st = await U.getJson('/api/push/prod/status?id=' + encodeURIComponent(jobId), '上传状态接口');
           if (!st.ok) throw new Error(st.error || '查询上传状态失败');
+          if (st.progress) {
+            if (typeof st.progress.total_batches === 'number' && st.progress.total_batches > 0) {
+              latestBatchTotal = st.progress.total_batches;
+            }
+            if (typeof st.progress.estimated_duration_s === 'number' && st.progress.estimated_duration_s > 0) {
+              estTotalSec = st.progress.estimated_duration_s;
+            }
+            if (typeof st.progress.completed_batches === 'number') {
+              latestBatchDone = st.progress.completed_batches;
+            }
+            if (latestBatchDone > lastLoggedBatch && st.progress.last_step) {
+              var ls = st.progress.last_step;
+              var cls = ls.error ? 'err' : (ls.business_error ? 'warn' : '');
+              addLine(
+                '批次 ' + latestBatchDone + '/' + (latestBatchTotal || '?') + ' 已上报（' +
+                (ls.points || 0) + ' 点，HTTP ' + (ls.http == null ? '-' : ls.http) + '）',
+                cls
+              );
+              lastLoggedBatch = latestBatchDone;
+            }
+          }
           if (st.done) {
             data = st.result;
             break;

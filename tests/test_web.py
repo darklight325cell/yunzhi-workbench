@@ -74,6 +74,53 @@ def test_static_assets_served(base_url, path, ctype_part, min_len):
     assert len(body) >= min_len, (path, len(body))
 
 
+def test_static_assets_disable_stale_cache(base_url):
+    for path in ('/', '/index.html', '/studio.html', '/shared.js', '/theme.css'):
+        with urllib.request.urlopen(base_url + path, timeout=10) as r:
+            assert r.status == 200, path
+            cc_headers = r.headers.get_all('Cache-Control') or []
+            assert len(cc_headers) == 1, (path, cc_headers)
+            assert 'no-store' in cc_headers[0].lower(), (path, cc_headers)
+
+
+def test_prod_status_exposes_progress():
+    from yunzhi_workbench.server import prod, state
+    job_id = 'test-progress-probe'
+    with state._PROD_JOBS_LOCK:
+        state._PROD_JOBS[job_id] = {
+            'done': False,
+            'started': 1.0,
+            'result': None,
+            'progress': {
+                'stage': 'batch_2',
+                'completed_batches': 2,
+                'total_batches': 7,
+                'estimated_duration_s': 740,
+                'last_step': {'stage': 'batch_2', 'http': 200, 'code': 1, 'points': 60},
+            },
+        }
+    try:
+        st = prod.handle_prod_status({'id': job_id})
+        assert st['ok'] is True and st['done'] is False
+        prog = st['progress']
+        assert prog['stage'] == 'batch_2'
+        assert prog['completed_batches'] == 2
+        assert prog['total_batches'] == 7
+        assert prog['estimated_duration_s'] == 740
+    finally:
+        with state._PROD_JOBS_LOCK:
+            state._PROD_JOBS.pop(job_id, None)
+
+
+def test_frontend_cli_uses_canonical_command_name():
+    from pathlib import Path
+    webui = Path(__file__).resolve().parents[1] / 'src' / 'yunzhi_workbench' / 'webui'
+    for name in ('studio_fallback.js', 'studio_api.js'):
+        text = (webui / name).read_text(encoding='utf-8')
+        assert 'yunzhi-workbench' in text, name
+        assert 'yz-workbench' not in text, name
+
+
 def test_api_ping_has_process_fingerprint(base_url):
     st, ct, body = _req(base_url, '/api/ping')
     assert st == 200 and 'application/json' in ct

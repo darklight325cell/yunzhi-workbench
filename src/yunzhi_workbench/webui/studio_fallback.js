@@ -366,7 +366,7 @@
       : '';
     var ngArg = params.strict_no_grass ? ' --strict-no-grass' : '';
     var tmArg = timeMode === 'realtime' ? ' --realtime' : (' --time-mode ' + timeMode);
-    var cli = 'yz-workbench run --offline --route ' + params.engine + ' --ra-type ' + params.ra_type +
+    var cli = 'yunzhi-workbench run --offline --route ' + params.engine + ' --ra-type ' + params.ra_type +
       ' --distance ' + Math.round(targetM) + ' --pace ' + paceBase.toFixed(2) + ' --cadence ' + cadBase.toFixed(1) +
       ' --sample-seconds ' + dt + ' --device-profile ' + params.device_profile + ' --seed ' + seed +
       spArg + viaArg + epArg + lmArg + wArg + ecArg + ngArg + tmArg + ' --preview route_preview.geojson';

@@ -33,6 +33,17 @@ class StudioHandler(SimpleHTTPRequestHandler):
         self.send_error(HTTPStatus.NOT_FOUND, 'File not found')
         return None
 
+    def send_header(self, keyword, value):
+        if keyword.lower() == 'cache-control':
+            self._has_cache_control = True
+        return super().send_header(keyword, value)
+
+    def end_headers(self):
+        if not getattr(self, '_has_cache_control', False):
+            self.send_header('Cache-Control', 'no-store')
+        self._has_cache_control = False
+        return super().end_headers()
+
     def _send_json(self, code, payload):
         raw = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
@@ -250,8 +261,11 @@ def main(argv=None):
     except OSError as exc:
         print('[!] 启动失败：%s' % exc, file=sys.stderr)
         raise SystemExit(2)
-    url = f'http://{args.host}:{srv.server_address[1]}/studio.html'
-    print(f'[*] 图形化参数工作台已启动（严格离线）: {url}')
+    url = f'http://{args.host}:{srv.server_address[1]}/'
+    studio_url = f'http://{args.host}:{srv.server_address[1]}/studio.html'
+    print('[*] 云运动工作台已启动（仅监听本机回环）:')
+    print(f'    一键上传页: {url}')
+    print(f'    高级工作台: {studio_url}')
     print('[*] 按 Ctrl+C 停止服务')
     if not args.no_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

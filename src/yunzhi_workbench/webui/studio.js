@@ -1009,19 +1009,56 @@
         data = start;
       } else {
         var jobId = start.job_id;
+        var estTotalSec = Math.max(
+          60,
+          Number(start.estimated_duration_s) ||
+          Number(currentRes && currentRes.summary && currentRes.summary.duration_s) ||
+          720
+        );
+        var latestBatchDone = 0;
+        var latestBatchTotal = Number(start.total_batches) || 0;
+        var lastLoggedBatch = 0;
         var startedAt = Date.now();
-        $('prodLogBox').innerHTML = '<div class="sched-row"><span>已在后台启动 job=' + U.escHtml(jobId) + '（约 12 分钟）</span><span>' + U.escHtml(start.target_base || '') + '</span></div>';
+        var estMin = Math.max(1, Math.round(estTotalSec / 60));
+        $('prodLogBox').innerHTML = '<div class="sched-row"><span>已在后台启动 job=' + U.escHtml(jobId) + '（约 ' + estMin + ' 分钟）</span><span>' + U.escHtml(start.target_base || '') + '</span></div>';
         labelSpan.textContent = '生产推送进行中（后台）…';
         prodProgressTimer = setInterval(function () {
           var sec = Math.floor((Date.now() - startedAt) / 1000);
-          var pct = Math.min(99, Math.round(5 + (sec / 720) * 94));
-          setProdProgress(pct, '实时上传中… ' + U.fmtElapsed(sec));
+          var timePct = 5 + (sec / estTotalSec) * 94;
+          var batchPct = latestBatchTotal > 0 ? (5 + (latestBatchDone / latestBatchTotal) * 91) : 0;
+          var pct = Math.min(99, Math.round(Math.max(timePct, batchPct)));
+          var lbl = latestBatchTotal > 0
+            ? ('实时上传中（批次 ' + latestBatchDone + '/' + latestBatchTotal + '）… ' + U.fmtElapsed(sec))
+            : ('实时上传中… ' + U.fmtElapsed(sec));
+          setProdProgress(pct, lbl);
         }, 1000);
 
-        for (var k = 0; k < 400; k++) {
+        for (var k = 0; k < 1200; k++) {
           await U.sleep(3000);
           var st = await API.prodStatus(jobId);
           if (!st.ok) throw new Error(st.error || '查询生产推送状态失败');
+          if (st.progress) {
+            if (typeof st.progress.total_batches === 'number' && st.progress.total_batches > 0) {
+              latestBatchTotal = st.progress.total_batches;
+            }
+            if (typeof st.progress.estimated_duration_s === 'number' && st.progress.estimated_duration_s > 0) {
+              estTotalSec = st.progress.estimated_duration_s;
+            }
+            if (typeof st.progress.completed_batches === 'number') {
+              latestBatchDone = st.progress.completed_batches;
+            }
+            if (latestBatchDone > lastLoggedBatch && st.progress.last_step) {
+              var ls = st.progress.last_step;
+              var row = document.createElement('div');
+              row.className = 'sched-row' + (ls.error ? ' is-err' : '');
+              row.innerHTML =
+                '<span><b>batch_' + latestBatchDone + '/' + (latestBatchTotal || '?') + '</b> HTTP ' +
+                U.escHtml(ls.http == null ? '-' : ls.http) + ' → code=' + U.escHtml(ls.code == null ? '-' : ls.code) + '</span>' +
+                '<span>' + U.escHtml(ls.points || 0) + '点</span>';
+              $('prodLogBox').appendChild(row);
+              lastLoggedBatch = latestBatchDone;
+            }
+          }
           if (st.done) { data = st.result; break; }
         }
         clearInterval(prodProgressTimer);

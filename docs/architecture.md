@@ -36,7 +36,7 @@ src/yunzhi_workbench/
 │  ├─ state.py          进程状态/常量（MOCK_ENGINE、锁、缓存、TTL）
 │  ├─ utils.py          回环判断、seed 解析、OSM 图缓存、CLI 文本
 │  └─ config.py         兼容路径别名（转发自 paths.py）
-├─ webui/               前端静态文件（quick.html/.css/.js 一键页、studio.html/.css/.js 高级工作台、index.html、map_adapter.js、mapdata.js、presets.js）
+├─ webui/               前端静态文件（theme.css、shared.js、quick.*、studio.*、studio_{fallback,canvas,api}.js、index.html、map_adapter.js、mapdata.js、presets.js）
 └─ assets/
    ├─ osm_big.xml       校园 OSM 路网数据
    ├─ data/real_runs.json  13 条真机基准（Tier 3/4 对照）
@@ -114,7 +114,7 @@ GET /api/push/prod/status?id=<job_id> → 进度/最终回执（JSON）
 |---|---|---|
 | GET | `/` | 一键上传页面（`webui/quick.html`） |
 | GET | `/studio.html` | 高级参数工作台（`webui/studio.html`） |
-| GET | `/quick.html`、`/quick.css`、`/quick.js`、`/studio.css`、`/studio.js`、`/index.html`、`/map_adapter.js`、`/mapdata.js`、`/presets.js` | 静态白名单资源 |
+| GET | `/theme.css`、`/shared.js`、`/quick.html`、`/quick.css`、`/quick.js`、`/studio.css`、`/studio_fallback.js`、`/studio_canvas.js`、`/studio_api.js`、`/studio.js`、`/index.html`、`/map_adapter.js`、`/mapdata.js`、`/presets.js` | 静态白名单资源（均带 `Cache-Control: no-store`） |
 | GET | `/api/ping` | 场景/设备/AMap 环境 + 进程指纹 + `targets{hfut,app_layer,sandbox}` |
 | POST | `/api/quick/parse` | 解析抓包文本（JSON / cURL / 请求头 / 单 token） |
 | GET | `/api/sandbox/status`、`/api/sandbox/last-request` | 沙箱状态 / 最近抓包回显 |
@@ -149,7 +149,9 @@ GET /api/push/prod/status?id=<job_id> → 进度/最终回执（JSON）
 
 ### 5.4 前端
 
-- `quick.html`：小白一键页（`/` 默认）；`studio.html` 仅结构（无内联 `<style>`/`<script>`）；`studio.css` 负责主题与响应式断点（≤1500/≤1366/≤1100/≤760）；`studio.js` 负责状态与 API 调用。
+- 零构建模块化原生架构：`theme.css`（深浅双主题 CSS 变量）+ `shared.js`（`window.YZShared`：fetch 解析、Toast、确认弹窗、主题切换、滑块填充）+ `quick.*`（默认首页 `/`）+ `studio.*` / `studio_fallback.js` / `studio_canvas.js` / `studio_api.js`（高级工作台 `/studio.html`，无内联 `<style>` / `<script>` / `style=`）。
+- 静态响应统一附加 `Cache-Control: no-store`，避免升级后 iframe（`#phoneFrame`）或浏览器复用旧版 HTML/JS 缓存。
+- 生产推送任务 `handle_prod_push` 将 `push.push_session_bundle(..., progress_cb=...)` 实时写入 `_PROD_JOBS[job_id]['progress']`，`GET /api/push/prod/status` 返回真实已完成批次数、总批次数、预估时长与最近批次状态。
 - API 容错：非 JSON 响应统一 `parseJsonResponse` 提示 HTTP 状态/Content-Type/片段；旧版同步后端（无 `job_id`）兼容直接展示回执。
 - 按项目要求，生产地址预设为 HFUT `http://210.45.246.53:8088/m-api/`（默认选中）与应用层 `https://sports.aiyyd.com:9011/api/`，本机沙箱保留为第三选项。
 

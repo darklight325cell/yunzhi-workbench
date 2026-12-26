@@ -135,3 +135,13 @@ def test_parse_capture_text_supports_json_curl_headers_and_token():
     assert r['token'] == tok and r['device_id'] == 'b' * 64
     curl = "curl 'http://example/m-api/x' -H 'token: %s' -H \"deviceName: HONOR(XXX-AN10)\"" % tok
     assert push.parse_capture_text(curl)['token'] == tok
+
+
+def test_push_java_encrypt_handles_large_payload_via_stdin():
+    import json
+    from yunzhi_workbench.core import push, session
+    payload = json.dumps({'pad': 'x' * 40000})
+    out = push._java_encrypt(payload, True, session.SANDBOX_PUBLIC_KEY, session.PRIVATE_KEY)
+    assert isinstance(out.get('CONTENT'), str) and len(out['CONTENT']) > 0
+    assert isinstance(out.get('CIPHER'), str) and len(out['CIPHER']) > 0
+    assert isinstance(out.get('KEY'), str) and len(out['KEY']) > 0

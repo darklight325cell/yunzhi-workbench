@@ -10,7 +10,7 @@
     var base = t.base || 'http://127.0.0.1:8766/m-api/';
     var tok = t.token || 'TEST_SERVER_TOKEN';
     var parts = [
-      'yz-workbench push',
+      'yunzhi-workbench push',
       '--bundle "session_bundle_' + (seed || 'run') + '.json"',
       '--base "' + base + '"',
       '--token "' + tok + '"',

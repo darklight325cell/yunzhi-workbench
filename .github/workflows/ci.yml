@@ -45,7 +45,7 @@ jobs:
           pip install -e ".[dev]"
       - name: Lint (ruff)
         run: python -m ruff check src tests
-      - name: JS syntax check
-        run: node --check src/yunzhi_workbench/webui/studio.js && node --check src/yunzhi_workbench/webui/quick.js
+      - name: Static checks (Python compile, all JS syntax, privacy/presets)
+        run: python scripts/check.py
       - name: Tests
         run: python -m pytest

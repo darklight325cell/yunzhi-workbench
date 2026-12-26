@@ -10,7 +10,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python -m pytest
 python -m ruff check src tests
-node --check src/yunzhi_workbench/webui/studio.js
+python scripts/check.py
 ```
 
 ## 目录约定
@@ -32,7 +32,7 @@ node --check src/yunzhi_workbench/webui/studio.js
 
 - [ ] `python -m pytest` 全部通过
 - [ ] `python -m ruff check src tests` 通过
-- [ ] `node --check src/yunzhi_workbench/webui/studio.js` 通过（改前端时）
+- [ ] `python scripts/check.py` 通过（覆盖 Python 编译、全部前端 JS 语法与隐私/预设不变量）
 - [ ] 新功能有测试；文档/CHANGELOG 已更新
 - [ ] 没有提交敏感数据、真实主机/账号、临时文件
 - [ ] 默认网络行为仍为 loopback；新增外联需显式开关并说明风险

@@ -60,14 +60,39 @@ def handle_prod_push(params, port):
         return {'ok': False,
                 'error': '生产推送被拒绝：解析后的目标 %s 不是允许的外部地址' % cfg['base']}
 
+    total_batches = len(gen_res['bundle'].get('batches') or [])
+    estimated_duration_s = int(gen_res['summary'].get('duration_s') or 720)
     job_id = 'prod-%d-%s' % (int(time.time() * 1000), os.urandom(4).hex())
     with _PROD_JOBS_LOCK:
-        _PROD_JOBS[job_id] = {'done': False, 'started': time.time(), 'result': None}
+        _PROD_JOBS[job_id] = {
+            'done': False,
+            'started': time.time(),
+            'result': None,
+            'progress': {
+                'stage': 'starting',
+                'completed_batches': 0,
+                'total_batches': total_batches,
+                'estimated_duration_s': estimated_duration_s,
+                'last_step': None,
+            },
+        }
         _prune_prod_jobs_locked()
+
+    def _on_progress(done_idx, total_cnt, step_row):
+        with _PROD_JOBS_LOCK:
+            job = _PROD_JOBS.get(job_id)
+            if job is not None:
+                job['progress'] = {
+                    'stage': step_row.get('stage') or ('batch_%d' % done_idx),
+                    'completed_batches': int(done_idx),
+                    'total_batches': int(total_cnt),
+                    'estimated_duration_s': estimated_duration_s,
+                    'last_step': dict(step_row),
+                }
 
     def _worker():
         try:
-            res = push.push_session_bundle(gen_res['bundle'], cfg)
+            res = push.push_session_bundle(gen_res['bundle'], cfg, progress_cb=_on_progress)
         except Exception as exc:  # 后台线程异常必须落回 job，不能静默丢
             res = {'ok': False, 'error': '生产推送失败：%s' % exc}
         res['production'] = True
@@ -79,12 +104,19 @@ def handle_prod_push(params, port):
                 res[k] = gen_res[k]
         res['bundle'] = gen_res['bundle']  # 供页面「⬇ 会话 Bundle」下载
         with _PROD_JOBS_LOCK:
-            _PROD_JOBS[job_id].update({'done': True, 'result': res, 'ts': time.time()})
+            job = _PROD_JOBS[job_id]
+            prog = dict(job.get('progress') or {})
+            prog['stage'] = 'done'
+            prog['completed_batches'] = int(res.get('sent_batches', prog.get('completed_batches', 0)))
+            job.update({'done': True, 'result': res, 'progress': prog, 'ts': time.time()})
 
     threading.Thread(target=_worker, daemon=True).start()
     return {'ok': True, 'started': True, 'job_id': job_id,
             'target_base': cfg['base'],
-            'note': '生产推送已在后台启动（realtime 节奏约 12 分钟）；轮询 /api/push/prod/status?id=%s' % job_id}
+            'total_batches': total_batches,
+            'estimated_duration_s': estimated_duration_s,
+            'note': '生产推送已在后台启动（realtime 节奏约 %d 分钟）；轮询 /api/push/prod/status?id=%s'
+                    % (max(1, round(estimated_duration_s / 60)), job_id)}
 
 
 def _prune_prod_jobs_locked():
@@ -105,8 +137,11 @@ def handle_prod_status(params):
         job = _PROD_JOBS.get(job_id)
         if not job:
             return {'ok': False, 'error': '未知/已过期的 job_id'}
+        progress = dict(job.get('progress') or {})
         if not job.get('done'):
             return {'ok': True, 'done': False, 'job_id': job_id,
-                    'elapsed_ms': round((time.time() - job['started']) * 1000.0, 1)}
-        return {'ok': True, 'done': True, 'job_id': job_id, 'result': job.get('result')}
+                    'elapsed_ms': round((time.time() - job['started']) * 1000.0, 1),
+                    'progress': progress}
+        return {'ok': True, 'done': True, 'job_id': job_id,
+                'progress': progress, 'result': job.get('result')}
 

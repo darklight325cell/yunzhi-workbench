@@ -20,15 +20,17 @@ python -m pytest
 python -m ruff check src tests
 ```
 
-A JDK 17+ is required for the SM2/SM4 Java bridge tests. Node.js is only needed for `node --check` (optional).
+Pure-Python `gmssl` crypto is the default, so no Java is needed for standard Python development or tests. A JDK 17+ is only required for the optional Hutool cross-language interop tests (`YZ_CRYPTO_BACKEND=java`) or building the Android client (`android/`). Node.js is only needed for `scripts/check.py` JS syntax checks (optional).
 
 ## Pull request checklist
 
 - [ ] Tests added/updated for the change
 - [ ] `python -m pytest` passes locally
 - [ ] `python -m ruff check src tests` passes
+- [ ] `python scripts/check.py` passes (compile, JS syntax, repo-wide privacy/anonymization)
+- [ ] `cd android && ./gradlew testDebugUnitTest` passes (if `android/` changed)
 - [ ] Docs / CHANGELOG updated when behavior changes
-- [ ] No personal data, real tokens, real production hosts or generated artifacts committed
+- [ ] No personal data, real tokens, real production hosts, APKs/keystores or generated artifacts committed
 - [ ] Defaults remain loopback-only; any external network behavior is opt-in and documented
 
 ## Style

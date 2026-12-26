@@ -1,25 +1,31 @@
 # Yunzhi Workbench
 
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](#安装)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](android/README.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests: pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)](#测试)
-[![Release v1.2.0](https://img.shields.io/badge/Release-v1.2.0-blue)](#小白一键版windows-发布包)
+[![Tests: pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)](#测试与质量)
+[![Release v1.3.1](https://img.shields.io/badge/Release-v1.3.1-blue)](#成品下载与一键使用)
 
-> 云运动 v4 轨迹生成 · 四级端到端校验 · 本地国密沙箱 · 图形化工作台
-> 一个服务只在本机回环运行、支持**粘贴抓包/单 key 一键上传**的跑步轨迹仿真与协议研发工具包。
+> 云运动 v4 轨迹生成 · 四级端到端校验 · 纯 Python / 原生 Kotlin 国密 · 桌面与安卓双端免 Root 抓包
+> 支持**桌面端本地工作台**与**手机端原生 Android 客户端**，粘贴抓包/单 key 或免 Root 自动抓包即可一键上传的跑步轨迹仿真与协议研发工具包。
 
 ![Yunzhi Workbench 一键上传页](docs/images/quick-page.png)
 
-## 小白一键版（Windows 发布包）
+## 成品下载与一键使用
 
-从 [Releases](../../releases) 下载对应平台包（`YunzhiWorkbench-v1.2.0-Windows-x64.zip` / `macOS-arm64.zip` / `Linux-x64.tar.gz`），解压后双击 `YunzhiWorkbench.exe`（或 `start.bat` / `start.command` / `start.sh`），浏览器会自动打开 <http://127.0.0.1:8765/>：
+从 [Releases](../../releases) 下载对应平台包（当前最新 **`v1.3.1`**）：
 
-1. 粘贴**抓包内容**（整段 `request.json` / cURL / 请求头都可以）**或只填一个 `ACCESS_TOKEN`**；
+- **Android 原生客户端**：`YunzhiWorkbench-v1.3.1-Android.apk`（约 20 MB，Android 8.0+，免电脑、免 Root、免装 CA 证书，详见 [android/README.md](android/README.md)）
+- **桌面免 Java 版**：`YunzhiWorkbench-v1.3.1-Windows-x64.zip` / `YunzhiWorkbench-v1.3.1-Linux-x64.tar.gz`（macOS 为 CI 可选构建包；均采用纯 Python `gmssl` 国密，**无需安装 Python 或 Java**）
+
+桌面端解压后双击 `YunzhiWorkbench.exe`（或 `start.bat` / `start.command` / `start.sh`），浏览器会自动打开 <http://127.0.0.1:8765/>：
+
+1. 开启**局域网自动抓包**，或粘贴**抓包内容**（整段 `request.json` / cURL / 请求头）/ **只填一个 `ACCESS_TOKEN`**；
 2. 抓包未带机型时，在下拉框选一个内置机型（不选则默认 `HONOR(XXX-AN10)`）；
-3. 勾选确认 → 点击「**开始一键上传**」，内置目标为 HFUT `http://210.45.246.53:8088/m-api/`（2 km、T3、实时节奏，约 12 分钟）。
+3. 勾选确认 → 点击「**开始一键上传**」，内置目标为 HFUT `http://210.45.246.53:8088/m-api/`（默认 2 km、T3、基准配速 `6.2` / 步频 `150`，自带每局配速 `±8%` 与步频 `±6%` 自然波动，实时节奏约 11–13 分钟）。
 
 - **抓包优先**：抓包里的 `token / deviceId / deviceName / version / sysVersion / User-Agent` 会直接使用；只有单 key 时，deviceId 随机生成 64 位 hex，机型取下拉选择。
-- 发布包自带精简 JRE（`runtime/`），**无需另装 Python / Java**；高级功能可点页面底部「打开高级工作台」或访问 `/studio.html`。
+- **完全免 Java**：默认纯 Python `gmssl` 国密加密（不再捆绑 `runtime/` JRE 与 `assets/jars/`）；高级功能可点页面底部「打开高级工作台」或访问 `/studio.html`。
 - 记录创建后不可删除；请确认填写正确后再点击上传。
 
 
@@ -33,6 +39,8 @@
 - **自适应闭环**（`core/adaptive.py`）：只读拉取历史 → 统计画像 → 参数规划 → 本地回环迭代收敛。
 - **纯 Python 国密加密**（`core/crypto.py`）：默认以纯 Python `gmssl` + `secrets` CSPRNG 实现与 Hutool 字节级兼容的 `SM2(C1C3C2) + SM4-ECB + Gzip + MD5 sign`，**彻底免 Java/JRE**（可用 `YZ_CRYPTO_BACKEND=java` 回退至旧版 Java 桥）。
 - **局域网一键自动抓包**（`server/capture.py`）：面向 HFUT 明文 HTTP `/m-api/` 的临时按需代理，免 Root、免装 CA 证书；抓到凭据或 3 分钟超时自动关闭，HTTPS 流量原样透传不解密。
+- **原生 Kotlin Android 客户端**（`android/`）：独立在手机端完成免 Root `VpnService` 透明分流抓包（`210.45.246.53/32`、`bind()` 后 `protect()`、IPv4 DNS 过滤、抓包防冻结 WakeLock）、只读 `run/getHomeRunInfo` 规则预检、**预览即上传** 4 步管线与 6 项达标门禁、原生 BouncyCastle `SM2/SM4` 加密、前台保活实时 1Hz 上传 HUD，以及上传完成后自动换种子。
+- **每局自然波动**：WebUI 与 Android 端统一默认 `pace_jitter = ±8%`、`cadence = 150 spm`、`cadence_jitter = ±6%`、`pause_prob = 0.42`（与 Python `route.py` 对齐），每次生成都有独立的用时/配速与步频起伏，且同一 seed 下预览与上传完全一致。
 - **小白一键页**（`quick.html/.css/.js`）：一键开启自动抓包 / 粘贴抓包 / 拖入文件 / 一键粘贴剪贴板或单 key → 自动识别 → 选择机型卡片 → 一键上传 HFUT（实时显示后端批次进度）。
 - **安全护栏**：服务只回环绑定、端口独占、请求 Host/Origin 校验、生产推送需显式 confirm + 页面勾选、密码学相关常量均可由环境变量覆盖。
 - **双前端**：`quick.html` 小白一键页 + `studio.html` 高级工作台 + `index.html` 1:1 手机详情复刻页；响应式布局适配窄窗口/浏览器高倍缩放。
@@ -43,7 +51,8 @@
 - 所有生成/校验/演示命令均**离线**执行，不发起任何网络请求。
 - 按项目要求，页面内置 **HFUT 生产目标** `http://210.45.246.53:8088/m-api/` 与 `https://sports.aiyyd.com:9011/api/` 预设；只有你在「一键生成并上传」/「推送到生产」勾选确认并点击后才会向生产发请求，**新增记录不可删除**。高级工作台仍保留本地沙箱（`127.0.0.1:8766`）供演练。
 - CLI `push` 默认目标仍为本地沙箱 `http://127.0.0.1:8766/m-api/`；访问外部目标需显式参数。
-- 默认设备 ID 为 64 个 0 占位，设备机型为 `HONOR(XXX-AN10)`；合成记录使用**用户粘贴的抓包内容**或随机 deviceId + 内置机型，不包含作者真实设备指纹；`assets/data/real_runs.json` 的真实记录 id 已改为 `RUN_01…RUN_16`、设备名已脱敏（轨迹统计保留用于 Tier3/4 基线）。
+- 默认设备 ID 为 64 个 0 占位，设备机型为 `HONOR(XXX-AN10)`；合成记录使用**用户粘贴的抓包内容**或随机 deviceId + 内置机型，不包含作者真实设备指纹；`assets/data/real_runs.json` 已脱敏为 **13 条有效基线记录**（`RUN_01…RUN_13`，日期整体平移至虚构的 2024 年 3–5 月并打乱顺序，统一 `school="STADIUM_400M"`、`deviceName="HONOR(XXX-AN10)"`、`sysEdition="Android_15"`、`appEdition="3.6.8"`、`remake="0|{}"`），且已通过历史重写移除旧样本。
+- 全仓防泄露检查由 `scripts/check.py` 守卫（覆盖 `src/`、`android/`、`docs/`、`examples/`、`tests/`、`scripts/`、`packaging/`、`.github/` 与根目录文件）。
 - 协议公钥/密钥是逆向协议常量，可通过环境变量覆盖。
 - **仅供学习、研究与已获授权的自有环境测试使用**。请勿在未授权情况下对任何生产服务使用上传/推送功能。
 
@@ -166,12 +175,13 @@ yunzhi-workbench/
 │  ├─ server/          # HTTP 服务：server / generation / sandbox / prod / capture / state / utils
 │  ├─ webui/           # theme.css · shared.js · quick.*（一键页）· studio.* + studio_{fallback,canvas,api}.js（高级工作台）· index.html · map_adapter.js · mapdata.js · presets.js
 │  └─ assets/          # osm_big.xml · data/real_runs.json · jars/（SM2/SM4 Java 加密桥）
-├─ tests/              # 结构 / Web 集成 / 核心 / CLI 测试
-├─ docs/               # 架构、使用、开发文档 + 截图
-├─ examples/           # 示例配置 / 抓包样例 / 校园围栏
-├─ scripts/            # check.py · build_release.py（PyInstaller+精简JRE 发布打包）
-├─ packaging/          # launcher.py · README-使用说明.txt
-├─ .github/            # CI 工作流、Issue / PR 模板
+├─ android/           # 原生 Kotlin + Compose 安卓客户端（免 Root VPN 抓包 / BouncyCastle 国密 / 前台保活）
+├─ tests/             # 结构 / Web 集成 / 核心 / 加密 / 抓包 / 校验层级 / CLI 测试
+├─ docs/              # 架构、使用、开发文档 + 截图
+├─ examples/          # 示例配置 / 抓包样例 / 校园围栏
+├─ scripts/           # check.py（全仓静态与隐私门禁）· build_release.py（纯 Python 免 Java 桌面打包）
+├─ packaging/         # launcher.py · README-使用说明.txt
+├─ .github/           # workflows/{ci,android-ci,release}.yml、Issue / PR 模板
 ├─ pyproject.toml / MANIFEST.in / requirements*.txt
 ├─ README.md / LICENSE / CHANGELOG.md / CONTRIBUTING.md / SECURITY.md / CODE_OF_CONDUCT.md
 └─ Makefile / .editorconfig / .gitignore / .gitattributes
@@ -180,12 +190,16 @@ yunzhi-workbench/
 ## 测试与质量
 
 ```bash
-python -m pytest            # 结构 + HTTP 集成 + 核心回归 + CLI
+# Python 与前端静态/隐私校验
+python -m pytest            # 结构 + HTTP 集成 + 核心回归 + 国密 + 抓包 + CLI（66 tests）
 python -m ruff check src tests
-python scripts/check.py     # 编译全部 Python、检查全部 9 个前端 JS、核对预设与隐私不变量
+python scripts/check.py     # 编译全部 Python、检查全部 9 个前端 JS、全仓隐私与脱敏断言
+
+# Android 单元测试（需 JDK 17+ 与 Android SDK）
+cd android && ./gradlew testDebugUnitTest   # 20 JVM tests（5 suites）
 ```
 
-CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)，会在 Python 3.9–3.12 上运行 `pytest` 与 `ruff`。
+CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)（Python 3.9–3.12）、[.github/workflows/android-ci.yml](.github/workflows/android-ci.yml) 与 [.github/workflows/release.yml](.github/workflows/release.yml)（Windows / Linux / Android 必选发布，`macos-latest` 可选构建）。
 
 ## 文档
 

@@ -41,8 +41,18 @@ src/yunzhi_workbench/
 ├─ webui/               前端静态文件（theme.css、shared.js、quick.*、studio.*、studio_{fallback,canvas,api}.js、index.html、map_adapter.js、mapdata.js、presets.js）
 └─ assets/
    ├─ osm_big.xml       校园 OSM 路网数据
-   ├─ data/real_runs.json  13 条真机基准（Tier 3/4 对照）
-   └─ jars/             bcprov / hutool / YzCrypto.class（SM2/SM4 加密桥）
+   ├─ data/real_runs.json  13 条脱敏基线记录（2024 合成日期，Tier 3/4 对照）
+   └─ jars/             bcprov / hutool / YzCrypto.class（仅可选 Java 回退 / 互操作回归）
+
+android/                原生 Kotlin + Compose 安卓客户端（独立 Gradle 工程）
+└─ app/src/main/java/com/yunzhi/workbench/
+   ├─ crypto/           BouncyCastle SM2/SM4/Gzip/MD5 国密引擎（YunzhiCrypto）
+   ├─ engine/           400m 流形 v4 引擎 + 双时钟 + 单源步频/配速波动（StadiumRouteEngine）
+   ├─ protocol/         抓包解析 / 会话组装 / 只读预检与实时上传（CaptureParser / SessionBundle / YunzhiClient）
+   ├─ capture/          免 Root IPv4/TCP 透明分流抓包（CaptureVpnService / TunTcpCaptureForwarder）
+   ├─ service/          dataSync 前台保活上传服务与动态 WakeLock（RunUploadService）
+   ├─ storage/          Keystore AES-256-GCM 凭据/参数/历史存储（CredentialStore）
+   └─ ui/               ViewModel + 4 步所见即所得上传页 / Track Studio / 缓存画布 / 设置页
 ```
 
 依赖方向（无循环）：
@@ -156,13 +166,16 @@ GET /api/push/prod/status?id=<job_id> → 进度/最终回执（JSON）
 - 零构建模块化原生架构：`theme.css`（深浅双主题 CSS 变量）+ `shared.js`（`window.YZShared`：fetch 解析、Toast、确认弹窗、主题切换、滑块填充）+ `quick.*`（默认首页 `/`）+ `studio.*` / `studio_fallback.js` / `studio_canvas.js` / `studio_api.js`（高级工作台 `/studio.html`，无内联 `<style>` / `<script>` / `style=`）。
 - 静态响应统一附加 `Cache-Control: no-store`，避免升级后 iframe（`#phoneFrame`）或浏览器复用旧版 HTML/JS 缓存。
 - 生产推送任务 `handle_prod_push` 将 `push.push_session_bundle(..., progress_cb=...)` 实时写入 `_PROD_JOBS[job_id]['progress']`，`GET /api/push/prod/status` 返回真实已完成批次数、总批次数、预估时长与最近批次状态。
+- WebUI（`quick.js` / `studio.html` / `studio.js` / `studio_fallback.js`）、`server/generation.py` 与 Android `RunParams` 统一默认参数：`pace_jitter = 0.08`、`cadence = 150`、`cadence_jitter = 0.06`、`pause_prob = 0.42`。
 - API 容错：非 JSON 响应统一 `parseJsonResponse` 提示 HTTP 状态/Content-Type/片段；旧版同步后端（无 `job_id`）兼容直接展示回执。
 - 按项目要求，生产地址预设为 HFUT `http://210.45.246.53:8088/m-api/`（默认选中）与应用层 `https://sports.aiyyd.com:9011/api/`，本机沙箱保留为第三选项。
 
 ## 6. 测试策略
 
+- `scripts/check.py`：全仓静态编译、9 个前端 JS `node --check`、预设完整性、密钥/本机路径/ADB 序列号与 `real_runs.json` 脱敏不变量；
 - `tests/test_structure.py`：文件结构、前端外链约束、无生产主机预填、包导出、默认回环、健康文件齐全；
-- `tests/test_web.py`：真实 HTTP 集成（静态资源、ping、状态、未知路由 JSON 404、generate、Host 校验 403）；
-- `tests/test_core.py`：13 条真机零误报、Tier1/2 暂停场景、T4 顺序、manageList index 回归、OSM 避障、RunnerPersona 多样性、节奏护栏；
-- `tests/test_sandbox.py`：本地回环 SM2/SM4 沙箱 check + push 全流程；
-- `tests/test_cli.py`：统一 CLI 帮助/版本/doctor/子命令 smoke。
+- `tests/test_web.py`：真实 HTTP 集成（静态资源、ping、状态、防缓存、未知路由 JSON 404、generate、Host 校验 403、生产任务进度）；
+- `tests/test_core.py` / `tests/test_validator_tiers.py`：13 条脱敏基线零误报、Tier 1–4 校验回归、T4 顺序、manageList index、OSM 避障、节奏护栏；
+- `tests/test_crypto.py` / `tests/test_capture.py`：纯 Python 国密（含可选 Java Hutool 跨语言互操作）、局域网 HTTP 代理抓包与 `CONNECT` 透传、SSRF 防护；
+- `tests/test_sandbox.py` / `tests/test_cli.py`：本地回环 SM2/SM4 沙箱 check + push 全流程、统一 CLI smoke；
+- `android/app/src/test/`（5 suites，20 tests）：`TunTcpCaptureForwarderTest`（含 `bind` 先于 `protect()`、`protect()==false` 降级与 `targetHostFilter`）、`YunzhiCryptoTest`、`CaptureParserTest`、`YunzhiClientTest`、`StadiumRouteEngineTest`（含每局波动确定性、边界配速与旧 JSON 迁移）。

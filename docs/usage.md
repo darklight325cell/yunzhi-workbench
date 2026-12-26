@@ -8,11 +8,19 @@
 2. 浏览器自动打开 `http://127.0.0.1:8765/`（一键上传页 `quick.html`）。
 3. 点击「**开启自动抓包**」（手机与电脑连同一 Wi-Fi，按提示填代理 IP/端口刷新 App，抓到后自动填表并关闭代理），或手动粘贴抓包内容 / 单个 `ACCESS_TOKEN`。
 4. 抓包没有机型信息时，可在下拉框选择内置机型（默认 `HONOR(XXX-AN10)`）。
-5. 勾选确认 → 点击「**开始一键上传**」→ 等待约 12 分钟（2 km、T3、realtime，页面会实时显示已上报批次与剩余时间）。
+5. 勾选确认 → 点击「**开始一键上传**」→ 等待约 11–13 分钟（2 km、T3、基准配速 `6.2` / 步频 `150`、自带 `±8%` / `±6%` 自然波动，页面实时显示已上报批次与剩余时间）。
 
 - 上传目标内置为 HFUT：`http://210.45.246.53:8088/m-api/`；抓包中的 token/deviceId/deviceName/version/sysVersion/User-Agent 优先使用。
 - 只填单 key 时：deviceId 每次随机生成 64 位 hex；机型/版本取自下拉选择。
 - 高级功能：点页面底部链接或访问 `http://127.0.0.1:8765/studio.html`。
+
+## 0.1 Android 原生客户端一键使用
+
+1. 从 [Releases](../../releases) 下载 `YunzhiWorkbench-v1.3.1-Android.apk` 并安装（Android 8.0+；若曾安装过本地编译 debug 包，切换前请先卸载旧签名包）。
+2. 点「**开启一键自动抓包**」并授权系统 VPN → 打开「云运动」刷新首页 → 抓到凭据后自动回填并收尾关闭隧道（免 Root、免装 CA 证书）。
+3. 点击「**预检凭据与任务规则（只读·不写库）**」校验 Token 并同步学校围栏/打卡点/最低里程。
+4. 核对 Step 03 **锁定轨迹预览 + 6 项达标门禁**（所见即所传；可在精调页调整配速/用时波动与步频波动）。
+5. 勾选确认 → 开始前台保活实时上传；合格完成后会自动切换新种子并重置确认勾选框。详见 [android/README.md](../android/README.md)。
 
 ## 1. 启动工作台
 
@@ -52,7 +60,8 @@ yunzhi-workbench run --offline --seed 1 \
 
 # 指定距离/配速/步频/抽选点数
 yunzhi-workbench run --offline --route real --ra-type T3 --distance 3000 \
-  --pace 6.2 --cadence 155 --select-checkpoints 5 --seed 2026 \
+  --pace 6.2 --pace-jitter 0.08 --cadence 150 --cadence-jitter 0.06 \
+  --select-checkpoints 5 --seed 2026 \
   --dump-bundle session_bundle_2026.json
 ```
 
@@ -110,7 +119,7 @@ yunzhi-workbench validate --out validation_report.json
 yunzhi-workbench validate --real-json path/to/real_runs.json --seed 2026 --out report.json
 ```
 
-默认使用包内 `assets/data/real_runs.json`（13 条真机记录）做基线对照。退出码 1 表示 `overall_passed=False`。
+默认使用包内 `assets/data/real_runs.json`（13 条已脱敏基线记录，合成 2024 日期）做基线对照。退出码 1 表示 `overall_passed=False`。
 
 ## 8. 清理测试记录
 

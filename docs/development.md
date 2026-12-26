@@ -30,14 +30,27 @@ python scripts/check.py
 
 ## PR 检查清单
 
-- [ ] `python -m pytest` 全部通过
+- [ ] `python -m pytest` 全部通过（66 tests）
 - [ ] `python -m ruff check src tests` 通过
-- [ ] `python scripts/check.py` 通过（覆盖 Python 编译、全部前端 JS 语法与隐私/预设不变量）
+- [ ] `python scripts/check.py` 通过（覆盖 Python 编译、全部 9 个前端 JS 语法与全仓隐私/脱敏不变量）
+- [ ] 若改动 `android/`：`cd android && ./gradlew testDebugUnitTest assembleDebug` 通过（20 JVM tests）
 - [ ] 新功能有测试；文档/CHANGELOG 已更新
-- [ ] 没有提交敏感数据、真实主机/账号、临时文件
+- [ ] 没有提交敏感数据、真实主机/账号、APK/密钥或临时文件
 - [ ] 默认网络行为仍为 loopback；新增外联需显式开关并说明风险
 
-## 多端桌面发布包（Windows / macOS / Linux，免 Java）
+## Android 客户端构建与测试
+
+- 目录：`android/`（独立 Kotlin + Jetpack Compose + Gradle 9.7 工程，`compileSdk = 37`，`minSdk = 26`）
+- 需要 JDK 17+（CI 使用 Temurin JDK 21）与 Android SDK；CI 自动使用预装 `$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager` 接受协议（不使用已废弃旧包的 `setup-android@v3`）。
+
+```powershell
+cd android
+.\gradlew.bat --no-configuration-cache testDebugUnitTest assembleDebug
+```
+
+工作流：[.github/workflows/android-ci.yml](../.github/workflows/android-ci.yml)。
+
+## 多端桌面与安卓发布流水线
 
 ```bash
 pip install pyinstaller
@@ -49,14 +62,14 @@ python scripts/build_release.py          # 默认纯 Python 免 Java 构建
 - `packaging/launcher.py`：可执行文件入口，等价于 `yunzhi-workbench web`（自动打开 `/`）。
 - `packaging/README-使用说明.txt`：随包中文使用说明。
 - 打包默认排除 `scipy`/`sklearn` 以及 `runtime/`/`assets/jars/`，大幅缩小包体。
-- GitHub 上推送 `v*` tag 会触发 `.github/workflows/release.yml` 三端并行构建（Windows / macOS / Linux）并上传到同一个 GitHub Release。
+- GitHub 上推送 `v*` tag 会触发 `.github/workflows/release.yml`：Windows、Linux 与 Android APK 为必选发布产物；`macos-latest` 以 `continue-on-error: true` 作为可选任务，避免托管 arm64 资源池拥堵阻塞发布。
 
 ## 发布流程（维护者）
 
-1. 更新 `src/yunzhi_workbench/__init__.py` 的 `__version__`、`pyproject.toml` 的 `version` 与 `CHANGELOG.md`；
-2. `python -m build`（需要 `build` 包）生成 sdist/wheel，检查包含 `webui/` 与 `assets/`；
-3. 打 tag：`git tag -a vX.Y.Z -m "vX.Y.Z"`；`git push --tags`；
-4. 在 GitHub Releases 附上 sdist/wheel 与更新说明。
+1. 同步更新 `src/yunzhi_workbench/__init__.py`、`pyproject.toml`、`android/app/build.gradle.kts`（`versionCode` / `versionName`）、`.github/workflows/release.yml` fallback tag 与 `CHANGELOG.md`；
+2. 本地跑通 `python scripts/check.py`、`python -m ruff check src tests`、`python -m pytest` 及 `android/` Gradle 单测与构建；
+3. 打 annotated tag：`git tag -a vX.Y.Z -m "Yunzhi Workbench vX.Y.Z"`，推送 `main` 与标签触发自动发布；
+4. 发布后核对 GitHub Releases 页面与产物完整性，必要时下架含缺陷的旧版 Release。
 
 ## 已知设计取舍
 

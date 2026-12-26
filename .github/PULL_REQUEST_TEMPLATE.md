@@ -13,10 +13,11 @@
 
 - [ ] `python -m pytest`
 - [ ] `python -m ruff check src tests`
-- [ ] `node --check src/yunzhi_workbench/webui/studio.js` (if frontend changed)
+- [ ] `python scripts/check.py` (compile, all JS syntax, repo-wide privacy/anonymization)
+- [ ] `cd android && ./gradlew testDebugUnitTest` (if `android/` changed)
 
 ## Checklist
 
 - [ ] Docs / CHANGELOG updated
-- [ ] No secrets, real tokens, real production hosts or generated artifacts committed
+- [ ] No secrets, real tokens, real production hosts, APKs/keystores or generated artifacts committed
 - [ ] Default network behavior remains loopback-only

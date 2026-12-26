@@ -84,9 +84,15 @@ class TunTcpCaptureForwarderTest {
         val seenCount = AtomicInteger(0)
         val capturedRef = AtomicReference<ParsedCapture?>(null)
         val capLatch = CountDownLatch(1)
+        val socketBoundBeforeProtect = java.util.concurrent.atomic.AtomicBoolean(false)
         val forwarder = TunTcpCaptureForwarder(
             tunInput = clientToTunIn,
             tunOutput = tunToClientOut,
+            protectSocket = { sock ->
+                socketBoundBeforeProtect.set(sock.isBound)
+                // Simulate Android returning false while split-tunnel app exclusion keeps routing safe.
+                false
+            },
             onRequestSeen = { seenCount.set(it) },
             onCaptured = {
                 capturedRef.set(it)
@@ -102,6 +108,7 @@ class TunTcpCaptureForwarderTest {
 
             sendPkt(clientToTunOut, clientPort, serverPort, clientSeq, 0L, TunTcpCaptureForwarder.FLAG_SYN)
             val synAck = readNextPacket(tunToClientIn)
+            assertTrue("Socket must be bound (FD allocated) before protect() is called", socketBoundBeforeProtect.get())
             assertEquals(TunTcpCaptureForwarder.FLAG_SYN or TunTcpCaptureForwarder.FLAG_ACK, synAck.flags)
             assertEquals(clientSeq + 1L, synAck.ack)
             assertEquals(TunTcpCaptureForwarder.TCP_MSS, u16(synAck.raw, 42))
@@ -215,6 +222,42 @@ class TunTcpCaptureForwarderTest {
         } finally {
             forwarder.stop()
         }
+    }
+
+    @Test
+    fun snifferCapturesTargetHostWithoutMApiPathAndIgnoresUnrelatedHosts() {
+        val captured = ArrayList<ParsedCapture>()
+        val targetSniffer = TunTcpCaptureForwarder.HttpStreamSniffer(
+            dstIpStr = "210.45.246.53",
+            dstPort = 8088,
+            targetHostFilter = "210.45.246.53",
+            onRequestSeen = {},
+            onCaptured = { captured.add(it) },
+        )
+        val reqTarget = (
+            "GET /api/custom/home HTTP/1.1\r\n" +
+                "Host: 210.45.246.53:8088\r\n" +
+                "token: target_host_tok_9876\r\n\r\n"
+            ).toByteArray(StandardCharsets.ISO_8859_1)
+        targetSniffer.feed(reqTarget)
+        assertEquals(1, captured.size)
+        assertEquals("target_host_tok_9876", captured[0].token)
+
+        val unrelatedCaptured = ArrayList<ParsedCapture>()
+        val otherSniffer = TunTcpCaptureForwarder.HttpStreamSniffer(
+            dstIpStr = "198.51.100.10",
+            dstPort = 80,
+            targetHostFilter = "210.45.246.53",
+            onRequestSeen = {},
+            onCaptured = { unrelatedCaptured.add(it) },
+        )
+        val reqOther = (
+            "GET /other/page HTTP/1.1\r\n" +
+                "Host: example.com\r\n" +
+                "token: unrelated_tok_1234\r\n\r\n"
+            ).toByteArray(StandardCharsets.ISO_8859_1)
+        otherSniffer.feed(reqOther)
+        assertTrue("Unrelated host without Yunzhi headers must be ignored", unrelatedCaptured.isEmpty())
     }
 
     private data class ReadPkt(val raw: ByteArray, val seq: Long, val ack: Long, val flags: Int, val payload: ByteArray)

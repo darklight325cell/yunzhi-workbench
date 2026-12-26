@@ -36,6 +36,7 @@ class TunTcpCaptureForwarder(
     private val onCaptured: (ParsedCapture) -> Unit = {},
     private val onStopped: () -> Unit = {},
     private val targetHostFilter: String = CaptureVpnService.HFUT_HOST_IP,
+    private val onLog: (String) -> Unit = {},
 ) {
     private val running = AtomicBoolean(false)
     private val capturedOnce = AtomicBoolean(false)
@@ -159,7 +160,8 @@ class TunTcpCaptureForwarder(
             sessions[key] = session
             try {
                 executor.execute { session.connectUpstream() }
-            } catch (_: Exception) {
+            } catch (exc: Exception) {
+                onLog("Rejected connectUpstream for ${pkt.dstPort}: ${exc.message}")
                 sessions.remove(key, session)
                 val rst = buildPacket(pkt.dstIp, pkt.srcIp, pkt.dstPort, pkt.srcPort, 0L, (pkt.seq + 1L) and 0xFFFFFFFFL, FLAG_RST or FLAG_ACK, 0)
                 writeRawPacket(rst)
@@ -253,6 +255,7 @@ class TunTcpCaptureForwarder(
         private val sniffer = HttpStreamSniffer(
             dstIpStr = dstIpStr,
             dstPort = key.dstPort,
+            targetHostFilter = targetHostFilter,
             onRequestSeen = {
                 val c = requestsSeen.incrementAndGet()
                 runCatching { this@TunTcpCaptureForwarder.onRequestSeen(c) }
@@ -293,8 +296,12 @@ class TunTcpCaptureForwarder(
                 socket = sock
             }
             try {
-                if (!protectSocket(sock)) {
-                    throw IllegalStateException("VpnService.protect() returned false")
+                // Allocate the real OS socket FD before calling VpnService.protect(sock).
+                // On Android, an unbound Socket() has fd == -1 so protect() always returns false.
+                sock.bind(InetSocketAddress(InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0)), 0))
+                val protectedOk = runCatching { protectSocket(sock) }.getOrDefault(false)
+                if (!protectedOk) {
+                    onLog("VpnService.protect() returned false after bind ($dstIpStr:${key.dstPort}); continuing via app-excluded split tunnel")
                 }
                 sock.tcpNoDelay = true
                 sock.soTimeout = SOCKET_READ_TIMEOUT_MS
@@ -314,7 +321,8 @@ class TunTcpCaptureForwarder(
                     )
                 }
                 writeRawPacket(synAckRaw)
-            } catch (_: Exception) {
+            } catch (exc: Exception) {
+                onLog("connectUpstream failed ($dstIpStr:${key.dstPort}): ${exc.message}")
                 val rstRaw: ByteArray? = synchronized(stateLock) {
                     if (state == SessionState.CLOSED) null
                     else buildPacket(serverIp, clientIp, key.dstPort, key.srcPort, serverSeq, clientNextSeq, FLAG_RST or FLAG_ACK, 0)
@@ -336,7 +344,8 @@ class TunTcpCaptureForwarder(
             try {
                 executor.execute { writeUpstreamLoop(sock) }
                 executor.execute { readUpstreamLoop(sock) }
-            } catch (_: Exception) {
+            } catch (exc: Exception) {
+                onLog("Rejected I/O loops ($dstIpStr:${key.dstPort}): ${exc.message}")
                 close(sendReset = true)
             }
         }
@@ -442,7 +451,8 @@ class TunTcpCaptureForwarder(
                     out.flush()
                     lastActivityMs.set(System.currentTimeMillis())
                 }
-            } catch (_: Exception) {
+            } catch (exc: Exception) {
+                onLog("writeUpstreamLoop failed ($dstIpStr:${key.dstPort}): ${exc.message}")
                 close(sendReset = true)
             }
         }
@@ -531,6 +541,7 @@ class TunTcpCaptureForwarder(
         private val dstPort: Int,
         private val onRequestSeen: () -> Unit,
         private val onCaptured: (ParsedCapture) -> Unit,
+        private val targetHostFilter: String = CaptureVpnService.HFUT_HOST_IP,
     ) {
         private val buffer = ByteArrayOutputStream()
         private var skipBodyRemaining = 0L
@@ -667,7 +678,8 @@ class TunTcpCaptureForwarder(
             onRequestSeen()
 
             val token = hLow["token"].orEmpty().trim()
-            val isYunzhi = path.contains("/m-api/", ignoreCase = true) ||
+            val isYunzhi = (targetHostFilter.isNotBlank() && dstIpStr == targetHostFilter) ||
+                path.contains("/m-api/", ignoreCase = true) ||
                 hLow["isapp"]?.equals("app", ignoreCase = true) == true ||
                 hLow["platform"]?.equals("android", ignoreCase = true) == true
 
@@ -759,7 +771,7 @@ class TunTcpCaptureForwarder(
         private const val MAX_CHUNK = 1360
         private const val RECV_WINDOW = 65_535
         private const val MAX_SESSIONS = 64
-        private const val MAX_WORKER_THREADS = 32
+        private const val MAX_WORKER_THREADS = 128
         private const val UPSTREAM_QUEUE_CAPACITY = 128
         private const val CONNECT_TIMEOUT_MS = 10_000
         private const val SOCKET_READ_TIMEOUT_MS = 30_000

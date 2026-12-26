@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-26
+
+### Fixed
+- **Android rootless VPN capture (`TunTcpCaptureForwarder`, `CaptureVpnService`, `AndroidManifest`)** — verified on real device:
+  - Bound each upstream `Socket()` to `0.0.0.0:0` **before** calling `VpnService.protect(sock)` so the OS allocates a real file descriptor first (calling `protect()` on an unbound socket returned `false` and threw before `connect()`, replying with `40B RST|ACK` to every Yunzhi SYN). Kept a non-fatal `Log.e` fallback when `protect()` still returns `false` because split-tunnel app exclusion already prevents routing loops.
+  - Removed the unfiltered `registerNetworkWatcher()` / `setUnderlyingNetworks(arrayOf(network))` callback that hijacked VPN routing onto non-default / IMS interfaces on dual-stack OEM devices.
+  - Restored `android:exported="true"` (protected by signature-only `android.permission.BIND_VPN_SERVICE`) and `<intent-filter><action android:name="android.net.VpnService" /></intent-filter>` on `CaptureVpnService`.
+  - Filtered `configureDnsServers()` to routable IPv4 DNS only (no loopback / link-local / IPv6 inside the IPv4-only TUN), raised `MAX_WORKER_THREADS` from `32` to `128`, wired `targetHostFilter` into `HttpStreamSniffer`, extended post-capture auto-stop delay from `800ms` to `1500ms`, and held a 3.5-minute `PARTIAL_WAKE_LOCK` during active capture to prevent OEM process freezing while switched to Yunzhi.
+  - Upgraded forwarder diagnostics logging to `Log.e` and added unit regression tests covering `sock.isBound` before `protect()`, non-fatal `protect() == false` forwarding, and `targetHostFilter` sniffing.
+
 ## [1.3.0] - 2026-12-26
 
 ### Added

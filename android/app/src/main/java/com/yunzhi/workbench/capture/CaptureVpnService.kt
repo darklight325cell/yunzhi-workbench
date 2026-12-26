@@ -8,11 +8,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkRequest
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.PowerManager
 import android.system.OsConstants
 import android.util.Log
 import com.yunzhi.workbench.ui.MainActivity
@@ -53,7 +52,7 @@ class CaptureVpnService : VpnService() {
     private var vpnInterface: ParcelFileDescriptor? = null
     private var timerJob: Job? = null
     private var autoStopJob: Job? = null
-    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var captureWakeLock: PowerManager.WakeLock? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -116,7 +115,6 @@ class CaptureVpnService : VpnService() {
             return
         }
 
-        registerNetworkWatcher()
         val fd = pfd.fileDescriptor
         val fwd = TunTcpCaptureForwarder(
             tunInput = FileInputStream(fd),
@@ -145,7 +143,7 @@ class CaptureVpnService : VpnService() {
                 }
                 notifyCaptured(cap.tokenMasked)
                 val job = scope.launch {
-                    delay(800L)
+                    delay(1500L)
                     if (sessionGen.get() == myGen) {
                         stopCapture(null, null)
                     }
@@ -158,8 +156,10 @@ class CaptureVpnService : VpnService() {
                 }
             },
             targetHostFilter = HFUT_HOST_IP,
+            onLog = { msg -> Log.e(TAG, msg) },
         )
 
+        acquireCaptureWakeLock()
         synchronized(lock) {
             vpnInterface = pfd
             forwarder = fwd
@@ -193,19 +193,19 @@ class CaptureVpnService : VpnService() {
 
     private fun configureDnsServers(builder: Builder): List<String> {
         val added = ArrayList<String>()
-        var hasIpv4 = false
         val cm = getSystemService(ConnectivityManager::class.java)
         val lp = cm?.getLinkProperties(cm.activeNetwork)
         for (addr in lp?.dnsServers.orEmpty()) {
+            // Only inject routable IPv4 DNS into the IPv4-only TUN (10.250.0.2/32).
+            if (addr !is Inet4Address || addr.isLoopbackAddress || addr.isLinkLocalAddress) continue
             try {
                 builder.addDnsServer(addr)
                 added.add(addr.hostAddress ?: addr.toString())
-                if (addr is Inet4Address) hasIpv4 = true
             } catch (exc: Exception) {
                 Log.w(TAG, "Skipping DNS ${addr.hostAddress}: ${exc.message}")
             }
         }
-        if (!hasIpv4) {
+        if (added.isEmpty()) {
             for (fb in FALLBACK_DNS) {
                 runCatching {
                     builder.addDnsServer(fb)
@@ -214,32 +214,6 @@ class CaptureVpnService : VpnService() {
             }
         }
         return added
-    }
-
-    private fun registerNetworkWatcher() {
-        unregisterNetworkWatcher()
-        val cm = getSystemService(ConnectivityManager::class.java) ?: return
-        val cb = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                runCatching { setUnderlyingNetworks(arrayOf(network)) }
-            }
-
-            override fun onLost(network: Network) {
-                runCatching { setUnderlyingNetworks(null) }
-            }
-        }
-        runCatching {
-            cm.registerNetworkCallback(NetworkRequest.Builder().build(), cb)
-            networkCallback = cb
-        }
-    }
-
-    private fun unregisterNetworkWatcher() {
-        val cb = networkCallback ?: return
-        networkCallback = null
-        runCatching {
-            getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb)
-        }
     }
 
     private fun stopCapture(statusMsg: String?, startId: Int?) {
@@ -256,10 +230,10 @@ class CaptureVpnService : VpnService() {
             pfdToClose = vpnInterface
             vpnInterface = null
         }
-        unregisterNetworkWatcher()
         // Close TUN descriptor FIRST so blocking read() exits promptly without Main-Thread ANR.
         runCatching { pfdToClose?.close() }
         fwdToStop?.stop()
+        releaseCaptureWakeLock()
         CaptureStateHolder.update {
             it.copy(
                 active = false,
@@ -283,12 +257,35 @@ class CaptureVpnService : VpnService() {
             pfdToClose = vpnInterface
             vpnInterface = null
         }
-        unregisterNetworkWatcher()
         runCatching { pfdToClose?.close() }
         fwdToStop?.stop()
+        releaseCaptureWakeLock()
         CaptureStateHolder.update { it.copy(active = false, remainingS = 0) }
         scope.cancel()
         super.onDestroy()
+    }
+
+    private fun acquireCaptureWakeLock() {
+        synchronized(lock) {
+            releaseCaptureWakeLockLocked()
+            runCatching {
+                val pm = getSystemService(PowerManager::class.java)
+                val wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "yunzhi:capture")
+                wl.setReferenceCounted(false)
+                wl.acquire((TIMEOUT_S + 30) * 1000L)
+                captureWakeLock = wl
+            }
+        }
+    }
+
+    private fun releaseCaptureWakeLock() {
+        synchronized(lock) { releaseCaptureWakeLockLocked() }
+    }
+
+    private fun releaseCaptureWakeLockLocked() {
+        val wl = captureWakeLock ?: return
+        captureWakeLock = null
+        runCatching { if (wl.isHeld) wl.release() }
     }
 
     override fun onRevoke() {

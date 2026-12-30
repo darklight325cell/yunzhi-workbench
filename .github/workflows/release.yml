@@ -37,7 +37,7 @@ jobs:
       - name: Build desktop archive (zero-Java)
         run: python scripts/build_release.py
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.os }}
           path: |
@@ -71,7 +71,7 @@ jobs:
       - name: Build desktop archive (zero-Java)
         run: python scripts/build_release.py
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: desktop-macos-latest
           path: |
@@ -102,7 +102,7 @@ jobs:
           TAG_NAME="${GITHUB_REF_NAME:-v1.3.1}"
           cp app/build/outputs/apk/debug/app-debug.apk "YunzhiWorkbench-${TAG_NAME}-Android.apk"
       - name: Upload Android artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-apk
           path: android/YunzhiWorkbench-v*-Android.apk
